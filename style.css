@@ -1,0 +1,483 @@
+:root {
+  --color-primary: #ffe254;
+  --color-bg: #faf5e6;
+  --color-ink: #383836;
+  --border-w: 3px;
+  --shadow-offset: 4px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--color-bg);
+  background-image: radial-gradient(var(--color-ink) 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: var(--color-ink);
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 游標顏料畫布 */
+#paint-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* 導覽列 */
+header {
+  background-color: var(--color-primary);
+  border-bottom: var(--border-w) solid var(--color-ink);
+  padding: 12px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--color-ink);
+  text-decoration: none;
+  background: var(--color-bg);
+  padding: 4px 12px;
+  border: var(--border-w) solid var(--color-ink);
+  box-shadow: 3px 3px 0 var(--color-ink);
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+nav a,
+.brush-btn {
+  text-decoration: none;
+  color: var(--color-ink);
+  background: var(--color-bg);
+  border: var(--border-w) solid var(--color-ink);
+  padding: 6px 14px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--color-ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+nav a:hover,
+.brush-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--color-ink);
+}
+
+nav a:active,
+.brush-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--color-ink);
+}
+
+nav a.active {
+  background: var(--color-ink);
+  color: var(--color-primary);
+}
+
+/* 主內容區 */
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+/* 首頁抽卡舞台 */
+.gacha-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 140px);
+  gap: 28px;
+}
+
+.big-yellow-btn {
+  background-color: var(--color-primary);
+  color: var(--color-ink);
+  border: 4px solid var(--color-ink);
+  box-shadow: 8px 8px 0 var(--color-ink);
+  font-size: 2.2rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  padding: 22px 52px;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.big-yellow-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 10px 10px 0 var(--color-ink);
+}
+
+.big-yellow-btn:active {
+  transform: translate(6px, 6px);
+  box-shadow: 2px 2px 0 var(--color-ink);
+}
+
+/* 抽卡結果卡片 */
+.card-box {
+  background-color: var(--color-bg);
+  border: 4px solid var(--color-ink);
+  box-shadow: 8px 8px 0 var(--color-ink);
+  width: 100%;
+  max-width: 420px;
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+  display: none;
+}
+
+.card-box.show {
+  display: block;
+  animation: popIn 0.22s ease-out;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 8px;
+}
+
+.badge-rarity {
+  font-weight: 900;
+  font-size: 1rem;
+  padding: 3px 10px;
+  border: 2px solid var(--color-ink);
+  background-color: var(--color-primary);
+}
+
+.badge-tag {
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 3px 10px;
+  border: 2px solid var(--color-ink);
+  background-color: var(--color-ink);
+  color: var(--color-primary);
+}
+
+.card-img-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 3px solid var(--color-ink);
+  background-color: var(--color-primary);
+  overflow: hidden;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.card-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-quote {
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-align: center;
+  padding: 8px;
+  background-color: var(--color-primary);
+  border: 2px solid var(--color-ink);
+}
+
+/* 稀有度亮面特效（純實色斜向反光條，無漸層） */
+.rarity-SR,
+.rarity-SSR,
+.rarity-UR {
+  position: relative;
+  overflow: hidden;
+}
+
+.rarity-SR::after,
+.rarity-SSR::after,
+.rarity-UR::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -80%;
+  width: 35%;
+  height: 200%;
+  background-color: rgba(255, 255, 255, 0.45);
+  transform: rotate(25deg);
+  pointer-events: none;
+  animation: glossySweep 2.6s infinite ease-in-out;
+}
+
+.rarity-SSR {
+  background-color: var(--color-primary);
+}
+
+.rarity-UR {
+  background-color: var(--color-primary);
+  border-width: 5px;
+}
+
+.rarity-UR .badge-rarity {
+  background-color: var(--color-ink);
+  color: var(--color-primary);
+}
+
+@keyframes glossySweep {
+  0% { left: -80%; }
+  45% { left: 150%; }
+  100% { left: 150%; }
+}
+
+/* 黃黃圖鑑瀑布流頁 */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  background: var(--color-bg);
+  border: var(--border-w) solid var(--color-ink);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--color-ink);
+  padding: 14px;
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-btn,
+.action-btn {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  border: 2px solid var(--color-ink);
+  padding: 6px 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--color-ink);
+}
+
+.filter-btn.active {
+  background: var(--color-primary);
+}
+
+.action-btn {
+  background: var(--color-primary);
+}
+
+.count-badge {
+  font-weight: 900;
+  padding: 6px 12px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-primary);
+}
+
+/* 瀑布流 */
+.masonry-grid {
+  column-count: 3;
+  column-gap: 18px;
+}
+
+.masonry-item {
+  break-inside: avoid;
+  margin-bottom: 18px;
+  background: var(--color-bg);
+  border: 3px solid var(--color-ink);
+  box-shadow: 5px 5px 0 var(--color-ink);
+  padding: 12px;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.masonry-item:hover {
+  transform: translate(-2px, -2px);
+}
+
+.masonry-item img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 2px solid var(--color-ink);
+  margin: 8px 0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  background: var(--color-bg);
+  border: 3px solid var(--color-ink);
+  box-shadow: 6px 6px 0 var(--color-ink);
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+/* 燈箱 Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(56, 56, 54, 0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 500;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-card {
+  background: var(--color-bg);
+  border: 4px solid var(--color-ink);
+  box-shadow: 8px 8px 0 var(--color-primary);
+  max-width: 480px;
+  width: 100%;
+  padding: 18px;
+}
+
+.modal-card img {
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  border: 3px solid var(--color-ink);
+  background: var(--color-primary);
+  margin: 12px 0;
+}
+
+/* 投稿表單 */
+.form-card {
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--color-bg);
+  border: 4px solid var(--color-ink);
+  box-shadow: 8px 8px 0 var(--color-ink);
+  padding: 24px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 3px solid var(--color-ink);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  background: var(--color-primary);
+}
+
+.submit-btn {
+  width: 100%;
+  background: var(--color-primary);
+  color: var(--color-ink);
+  border: 3px solid var(--color-ink);
+  box-shadow: 5px 5px 0 var(--color-ink);
+  padding: 14px;
+  font-size: 1.2rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.submit-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 var(--color-ink);
+}
+
+.mail-hint {
+  margin-top: 14px;
+  padding: 10px;
+  border: 2px dashed var(--color-ink);
+  background: var(--color-primary);
+  font-weight: 800;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+/* RWD 手機版單欄斷點 768px */
+@media (max-width: 768px) {
+  .nav-wrap {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .logo {
+    text-align: center;
+  }
+
+  nav {
+    justify-content: center;
+  }
+
+  nav a,
+  .brush-btn,
+  .filter-btn,
+  .action-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .big-yellow-btn {
+    width: 100%;
+    font-size: 1.7rem;
+    padding: 20px 24px;
+  }
+
+  .masonry-grid {
+    column-count: 1;
+  }
+}

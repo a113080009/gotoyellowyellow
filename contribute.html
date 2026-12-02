@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>投稿｜來去黃黃</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="paint-canvas"></canvas>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="index.html" class="logo">來去黃黃</a>
+      <nav>
+        <a href="index.html">首頁</a>
+        <a href="yellow.html">黃黃</a>
+        <a href="contribute.html" class="active">投稿</a>
+        <button type="button" id="toggle-brush" class="brush-btn">黃筆刷：開</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <form id="contribute-form" class="form-card">
+      <div class="form-group">
+        <label for="sender-name">暱稱</label>
+        <input type="text" id="sender-name" required placeholder="匿名黃" />
+      </div>
+
+      <div class="form-group">
+        <label for="tag-select">分類</label>
+        <select id="tag-select">
+          <option value="交通">交通</option>
+          <option value="食物">食物</option>
+          <option value="招牌">招牌</option>
+          <option value="街景">街景</option>
+          <option value="物品">物品</option>
+          <option value="吉祥物">吉祥物</option>
+          <option value="黃黃">黃黃</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="quote-input">短評</label>
+        <input type="text" id="quote-input" maxlength="20" required placeholder="好黃。" />
+      </div>
+
+      <button type="submit" class="submit-btn">寄出黃黃</button>
+      <p class="mail-hint">點擊後開啟信箱，記得附加黃色圖片檔</p>
+    </form>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

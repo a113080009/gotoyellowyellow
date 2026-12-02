@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>來去黃黃</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="paint-canvas"></canvas>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="index.html" class="logo">來去黃黃</a>
+      <nav>
+        <a href="index.html" class="active">首頁</a>
+        <a href="yellow.html">黃黃</a>
+        <a href="contribute.html">投稿</a>
+        <button type="button" id="toggle-brush" class="brush-btn">黃筆刷：開</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="gacha-stage">
+      <button type="button" id="draw-btn" class="big-yellow-btn">來去黃黃</button>
+
+      <article id="result-card" class="card-box" aria-live="polite">
+        <div class="card-header">
+          <span id="card-rarity" class="badge-rarity">R</span>
+          <span id="card-tag" class="badge-tag">#交通</span>
+        </div>
+        <div class="card-img-wrap">
+          <img id="card-img" src="" alt="黃黃" />
+        </div>
+        <p id="card-quote" class="card-quote"></p>
+      </article>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

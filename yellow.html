@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>黃黃圖鑑｜來去黃黃</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="paint-canvas"></canvas>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="index.html" class="logo">來去黃黃</a>
+      <nav>
+        <a href="index.html">首頁</a>
+        <a href="yellow.html" class="active">黃黃</a>
+        <a href="contribute.html">投稿</a>
+        <button type="button" id="toggle-brush" class="brush-btn">黃筆刷：開</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div id="tag-filters" class="filter-group">
+        <button type="button" class="filter-btn active" data-tag="ALL">全部</button>
+        <button type="button" class="filter-btn" data-tag="交通">交通</button>
+        <button type="button" class="filter-btn" data-tag="食物">食物</button>
+        <button type="button" class="filter-btn" data-tag="招牌">招牌</button>
+        <button type="button" class="filter-btn" data-tag="街景">街景</button>
+        <button type="button" class="filter-btn" data-tag="物品">物品</button>
+        <button type="button" class="filter-btn" data-tag="吉祥物">吉祥物</button>
+        <button type="button" class="filter-btn" data-tag="黃黃">黃黃</button>
+      </div>
+      <div class="filter-group">
+        <span id="unlock-count" class="count-badge">0 / 0</span>
+        <button type="button" id="reroll-btn" class="action-btn">換一批</button>
+      </div>
+    </section>
+
+    <section id="gallery-grid" class="masonry-grid"></section>
+  </main>
+
+  <div id="img-modal" class="modal-backdrop">
+    <article class="modal-card" id="modal-box">
+      <div class="card-header">
+        <span id="modal-rarity" class="badge-rarity"></span>
+        <span id="modal-tag" class="badge-tag"></span>
+      </div>
+      <img id="modal-img" src="" alt="黃黃大圖" />
+      <p id="modal-quote" class="card-quote"></p>
+    </article>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
