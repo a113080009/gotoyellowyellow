@@ -246,15 +246,15 @@ main {
   background-color: var(--color-bg);
 }
 
-/* SR：中等明亮奶油黃圖標，拿掉亮面效果 */
+/* SR：中等明亮奶油黃卡面與圖標（跟 R 卡一樣的配色結構，無亮面） */
 .rarity-SR {
-  background-color: var(--color-bg);
+  background-color: var(--yellow-sr);
 }
 .rarity-SR .badge-rarity {
   background-color: var(--yellow-sr);
 }
 .rarity-SR .card-quote {
-  background-color: var(--yellow-sr);
+  background-color: var(--color-bg);
 }
 
 /* SSR：標準高飽和亮黃卡面與圖標，保留純白斜向亮面 */
