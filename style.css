@@ -4,6 +4,12 @@
   --color-ink: #383836;
   --border-w: 3px;
   --shadow-offset: 4px;
+
+  /* 稀有度飽和度階層（純實色，無漸層）：R -> SR -> SSR -> UR 越稀有越亮越飽和 */
+  --yellow-r: #ebe0ab;
+  --yellow-sr: #f7e486;
+  --yellow-ssr: #ffe254;
+  --yellow-ur: #ffd000;
 }
 
 * {
@@ -174,6 +180,8 @@ main {
   align-items: center;
   margin-bottom: 12px;
   gap: 8px;
+  position: relative;
+  z-index: 2;
 }
 
 .badge-rarity {
@@ -182,6 +190,7 @@ main {
   padding: 3px 10px;
   border: 2px solid var(--color-ink);
   background-color: var(--color-primary);
+  color: var(--color-ink);
 }
 
 .badge-tag {
@@ -201,6 +210,7 @@ main {
   overflow: hidden;
   margin-bottom: 12px;
   position: relative;
+  z-index: 2;
 }
 
 .card-img-wrap img {
@@ -217,19 +227,50 @@ main {
   padding: 8px;
   background-color: var(--color-primary);
   border: 2px solid var(--color-ink);
+  position: relative;
+  z-index: 2;
 }
 
-/* 稀有度亮面特效（純實色斜向反光條，無漸層） */
-.rarity-SR,
-.rarity-SSR,
-.rarity-UR {
+/* =========================================================
+   稀有度分級：飽和度階梯 ＋ 亮面＆彩色粉鑽特效（純實色，無漸層）
+   ========================================================= */
+
+/* R：降低飽和度的淡燕麥黃卡面與圖標，無亮面 */
+.rarity-R {
+  background-color: var(--yellow-r);
+}
+.rarity-R .badge-rarity {
+  background-color: var(--yellow-r);
+}
+.rarity-R .card-quote {
+  background-color: var(--color-bg);
+}
+
+/* SR：中等明亮奶油黃圖標，拿掉亮面效果 */
+.rarity-SR {
+  background-color: var(--color-bg);
+}
+.rarity-SR .badge-rarity {
+  background-color: var(--yellow-sr);
+}
+.rarity-SR .card-quote {
+  background-color: var(--yellow-sr);
+}
+
+/* SSR：標準高飽和亮黃卡面與圖標，保留純白斜向亮面 */
+.rarity-SSR {
   position: relative;
   overflow: hidden;
+  background-color: var(--yellow-ssr);
+}
+.rarity-SSR .badge-rarity {
+  background-color: var(--yellow-ssr);
+}
+.rarity-SSR .card-quote {
+  background-color: var(--color-bg);
 }
 
-.rarity-SR::after,
-.rarity-SSR::after,
-.rarity-UR::after {
+.rarity-SSR::after {
   content: "";
   position: absolute;
   top: -50%;
@@ -239,27 +280,84 @@ main {
   background-color: rgba(255, 255, 255, 0.45);
   transform: rotate(25deg);
   pointer-events: none;
+  z-index: 3;
   animation: glossySweep 2.6s infinite ease-in-out;
 }
 
-.rarity-SSR {
-  background-color: var(--color-primary);
-}
-
+/* UR：最高飽和金黃卡面與圖標 ＋ 亮面內藏純實色彩色粉鑽星芒（無漸層） */
 .rarity-UR {
-  background-color: var(--color-primary);
+  position: relative;
+  overflow: hidden;
+  background-color: var(--yellow-ur);
   border-width: 5px;
 }
-
 .rarity-UR .badge-rarity {
-  background-color: var(--color-ink);
-  color: var(--color-primary);
+  background-color: var(--yellow-ur);
+  color: var(--color-ink);
+  box-shadow: 2px 2px 0 var(--color-ink);
+}
+.rarity-UR .card-quote {
+  background-color: var(--color-bg);
+}
+
+/* UR 斜向亮面反光條 */
+.rarity-UR::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -80%;
+  width: 38%;
+  height: 200%;
+  background-color: rgba(255, 255, 255, 0.5);
+  transform: rotate(25deg);
+  pointer-events: none;
+  z-index: 3;
+  animation: glossySweep 2.4s infinite ease-in-out;
+}
+
+/* UR 隱藏彩色粉鑽碎閃（純實色多顆小菱形點綴，隨亮面時機閃爍） */
+.rarity-UR::before {
+  content: "";
+  position: absolute;
+  top: 18%;
+  left: 22%;
+  width: 7px;
+  height: 7px;
+  background-color: #ff6b9d; /* 粉紅鑽 */
+  transform: rotate(45deg);
+  box-shadow:
+    140px -18px 0 0 #5ce1e6,  /* 冰藍鑽 */
+    260px 45px 0 1px #c77dff, /* 紫水晶鑽 */
+    55px 150px 0 1px #ffffff, /* 白鑽 */
+    210px 190px 0 0 #ff6b9d,  /* 粉紅鑽 */
+    310px 280px 0 1px #5ce1e6,/* 冰藍鑽 */
+    95px 310px 0 0 #7ae582,   /* 翠綠鑽 */
+    245px 360px 0 1px #c77dff,/* 紫水晶鑽 */
+    35px 410px 0 1px #ffffff; /* 白鑽 */
+  pointer-events: none;
+  z-index: 4;
+  animation: pinkDiamondSparkle 2.4s infinite ease-in-out;
 }
 
 @keyframes glossySweep {
   0% { left: -80%; }
   45% { left: 150%; }
   100% { left: 150%; }
+}
+
+@keyframes pinkDiamondSparkle {
+  0%, 10% {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.5);
+  }
+  25%, 38% {
+    opacity: 0.95;
+    transform: rotate(45deg) scale(1.15);
+  }
+  55%, 100% {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.5);
+  }
 }
 
 /* 黃黃圖鑑瀑布流頁 */
@@ -318,7 +416,6 @@ main {
 .masonry-item {
   break-inside: avoid;
   margin-bottom: 18px;
-  background: var(--color-bg);
   border: 3px solid var(--color-ink);
   box-shadow: 5px 5px 0 var(--color-ink);
   padding: 12px;
@@ -336,6 +433,8 @@ main {
   display: block;
   border: 2px solid var(--color-ink);
   margin: 8px 0;
+  position: relative;
+  z-index: 2;
 }
 
 .empty-state {
@@ -365,7 +464,6 @@ main {
 }
 
 .modal-card {
-  background: var(--color-bg);
   border: 4px solid var(--color-ink);
   box-shadow: 8px 8px 0 var(--color-primary);
   max-width: 480px;
@@ -380,6 +478,8 @@ main {
   border: 3px solid var(--color-ink);
   background: var(--color-primary);
   margin: 12px 0;
+  position: relative;
+  z-index: 2;
 }
 
 /* 投稿表單 */
