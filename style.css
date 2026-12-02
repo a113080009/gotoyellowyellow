@@ -324,16 +324,16 @@ main {
   width: 7px;
   height: 7px;
   background-color: #ff6b9d; /* 粉紅鑽 */
-  transform: rotate(45deg);
+  transform: rotate(deg);
   box-shadow:
     140px -18px 0 0 #5ce1e6,  /* 冰藍鑽 */
     260px 45px 0 1px #c77dff, /* 紫水晶鑽 */
-    55px 150px 0 1px #ffffff, /* 白鑽 */
+    55px 150px 0 1px #f7baba, /* 粉鑽 */
     210px 190px 0 0 #ff6b9d,  /* 粉紅鑽 */
     310px 280px 0 1px #5ce1e6,/* 冰藍鑽 */
     95px 310px 0 0 #7ae582,   /* 翠綠鑽 */
     245px 360px 0 1px #c77dff,/* 紫水晶鑽 */
-    35px 410px 0 1px #ffffff; /* 白鑽 */
+    35px 410px 0 1px #f7baba; /* 粉鑽 */
   pointer-events: none;
   z-index: 4;
   animation: pinkDiamondSparkle 2.4s infinite ease-in-out;

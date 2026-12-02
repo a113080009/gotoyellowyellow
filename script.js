@@ -16,25 +16,22 @@ function makeYellowSvg(label, bgHex = "#ffe254", shape = "circle") {
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
 
-// 圖庫資料庫（日後只要把 src 改成 "assets/images/檔名.jpg" 並擴充至 50+ 張即可）
+// 圖庫資料庫
 const YELLOW_GALLERY = [
-  { id: "y01", tag: "交通", rarity: "R", quote: "小黃出沒。", src: makeYellowSvg("小黃計程車", "#ffe254") },
-  { id: "y02", tag: "食物", rarity: "R", quote: "香蕉就是黃。", src: makeYellowSvg("一根香蕉", "#ffe254") },
-  { id: "y03", tag: "招牌", rarity: "SR", quote: "亮到睜不開眼。", src: makeYellowSvg("超亮黃招牌", "#ffe254") },
-  { id: "y04", tag: "街景", rarity: "R", quote: "轉角遇到黃。", src: makeYellowSvg("黃色消防栓", "#ffe254") },
-  { id: "y05", tag: "物品", rarity: "SR", quote: "這隻鴨子很懂。", src: makeYellowSvg("黃色小鴨", "#ffe254") },
-  { id: "y06", tag: "吉祥物", rarity: "SSR", quote: "神秘黃色生物。", src: makeYellowSvg("不明黃色吉祥物", "#ffe254") },
-  { id: "y07", tag: "黃黃", rarity: "UR", quote: "黃黃本人降臨。", src: makeYellowSvg("黃黃本人", "#ffe254", "char") },
-  { id: "y08", tag: "交通", rarity: "SR", quote: "工程車警告。", src: makeYellowSvg("黃色挖土機", "#ffe254") },
-  { id: "y09", tag: "食物", rarity: "SSR", quote: "起司瀑布。", src: makeYellowSvg("融化起司", "#ffe254") },
-  { id: "y10", tag: "物品", rarity: "R", quote: "工地必備。", src: makeYellowSvg("黃色安全帽", "#ffe254") },
-  { id: "y11", tag: "街景", rarity: "SR", quote: "不能停車。", src: makeYellowSvg("黃線警告", "#ffe254") },
-  { id: "y12", tag: "黃黃", rarity: "UR", quote: "又被你抽到了。", src: makeYellowSvg("思考中的黃黃", "#ffe254", "char") }
+  { id: "y01", tag: "街景", rarity: "R", quote: "嘎哇嘎哇的", src: "assets/images/Dinosaur.jpg" },
+  { id: "y02", tag: "街景", rarity: "R", quote: "不知道為什麼很醜", src: "assets/images/Dinosaur_ugly.jpg" },
+  { id: "y03", tag: "物品", rarity: "R", quote: "很有格調", src: "assets/images/DickStart.jpg" },
+  { id: "y04", tag: "交通", rarity: "SR", quote: "看起來很滑喔", src: "assets/images/CautionWetFloor.jpg" },
+  { id: "y05", tag: "街景", rarity: "R", quote: "應該是青蛙吧", src: "assets/images/Frog.jpg" },
+  { id: "y06", tag: "吉祥物", rarity: "SSR", quote: "這是什麼鬼地方啊！", src: "assets/images/香蕉魔人_社長ver.jpg" },
+  { id: "y12", tag: "吉祥物", rarity: "SSR", quote: "露出馬腳", src: "assets/images/香蕉魔人_高夜嵐ver.png" },
+  { id: "y07", tag: "黃黃", rarity: "UR", quote: "黃黃本人很可愛喔！", src: "assets/images/yellow2.png" },
+  { id: "y09", tag: "物品", rarity: "SSR", quote: "2077", src: "assets/images/二零七七.png" },
 ];
 
 const STORAGE_KEY = "yellow_unlocked_ids";
 const BRUSH_KEY = "yellow_brush_enabled";
-const OWNER_EMAIL = "your-email@example.com";
+const OWNER_EMAIL = "lungo941025@gmail.com";
 
 function getUnlockedIds() {
   try {
@@ -116,7 +113,6 @@ function initGalleryPage() {
 
     grid.className = "masonry-grid";
 
-    // 洗牌後最多取 10 張
     const shuffled = [...unlockedItems].sort(() => Math.random() - 0.5).slice(0, 10);
 
     shuffled.forEach((item) => {
