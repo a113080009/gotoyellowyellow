@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我要投稿 — 黃黃 YELLOW 募集令</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="contribute">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" aria-label="黃黃首頁">
+        <span class="brand-badge">黃黃</span>
+        <span class="brand-sub">GO YELLOW</span>
+      </a>
+      <nav class="site-nav" aria-label="主導覽列">
+        <a href="index.html" class="nav-link">首頁抽卡</a>
+        <a href="yellow.html" class="nav-link">黃黃圖鑑</a>
+        <a href="contribute.html" class="nav-link active" aria-current="page">我要投稿</a>
+        <button type="button" id="brush-toggle" class="btn-brush" aria-pressed="true" title="切換滑鼠黃色顏料軌跡">
+          🎨 顏料：開
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="page-intro halftone-box">
+      <h1 class="page-title">黃黃圖庫募集令</h1>
+      <p class="page-subtitle">在路上看到超黃的東西，或是畫了新的「黃黃」嗎？填寫下方資料寄信投稿，一起把圖庫衝破 50 張！</p>
+    </section>
+
+    <div class="contribute-layout">
+      <!-- 左側：投稿規則便條紙 -->
+      <section class="contribute-rules" aria-labelledby="rules-heading">
+        <h2 id="rules-heading" class="section-heading">📌 投稿須知</h2>
+        <ul class="rules-list">
+          <li>
+            <strong>主色調必須夠黃：</strong>無論是生活街拍、奇特食物、幽默招牌或自製迷因，畫面主角必須是「黃色系」。
+          </li>
+          <li>
+            <strong>純前端寄信提醒：</strong>本網站無後端伺服器，點擊「開啟信箱寄出」後會自動喚起你的預設 Email 軟體並帶入格式，<strong>請務必手動將圖片附件夾帶在信件中再送出！</strong>
+          </li>
+          <li>
+            <strong>7 大分類說明：</strong>
+            <span class="tag-guide">交通</span> <span class="tag-guide">食物</span> <span class="tag-guide">招牌</span> <span class="tag-guide">街景</span> <span class="tag-guide">物品</span> <span class="tag-guide">吉祥物</span> <span class="tag-guide">黃黃（原創角色專用）</span>
+          </li>
+        </ul>
+
+        <div class="direct-mail-box">
+          <p class="mail-label">管理員收件信箱：</p>
+          <code id="admin-email-text" class="email-code">goyellow.club@example.com</code>
+          <button type="button" id="copy-template-btn" class="btn-outline btn-full">
+            📋 一鍵複製投稿格式與信箱
+          </button>
+          <p id="copy-feedback" class="copy-feedback hidden" role="status">
+            ✅ 已複製投稿模板！請開啟你的信箱貼上並夾帶圖片附件。
+          </p>
+        </div>
+      </section>
+
+      <!-- 右側：投稿信件生成器表單 -->
+      <section class="contribute-form-card" aria-labelledby="form-heading">
+        <h2 id="form-heading" class="section-heading">✉️ 產生投稿信件</h2>
+        <form id="contribute-form" class="yellow-form">
+          <div class="form-group">
+            <label for="contributor-name">你的暱稱（或群組代號）</label>
+            <input type="text" id="contributor-name" name="contributorName" placeholder="例如：阿黃、匿名黃友" required maxlength="30">
+          </div>
+
+          <div class="form-group">
+            <label for="image-tag">建議分類 Tag</label>
+            <select id="image-tag" name="imageTag" required>
+              <option value="交通">交通（小黃、工程車、黃色交通錐...）</option>
+              <option value="食物">食物（香蕉、蛋黃酥、咖哩、起司...）</option>
+              <option value="招牌">招牌（亮黃色店招、警告標語...）</option>
+              <option value="街景">街景（黃色建築、黃昏、銀杏大道...）</option>
+              <option value="物品">物品（黃色安全帽、鴨鴨、文具...）</option>
+              <option value="吉祥物">吉祥物（皮卡丘、海綿寶寶、各路黃色生物...）</option>
+              <option value="黃黃">黃黃（原創遊戲角色「黃黃」二創與截圖）</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="image-title">圖片名稱（簡短命名）</label>
+            <input type="text" id="image-title" name="imageTitle" placeholder="例如：路邊超巨型黃色香蕉" required maxlength="30">
+          </div>
+
+          <div class="form-group">
+            <label for="image-comment">為這張圖寫一句無厘頭短評（限 50 字）</label>
+            <textarea id="image-comment" name="imageComment" rows="3" placeholder="例如：它就這樣靜靜地躺在人行道上散發黃色能量。" required maxlength="50"></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary-medium btn-full">
+            🚀 開啟信箱寄出投稿
+          </button>
+          <p class="form-note">※ 點擊後將自動開啟預設郵件 App，記得附上你的黃色照片喔！</p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 黃黃研究所 ｜ 純屬朋友內梗娛樂，小心太黃</p>
+      <p id="footer-progress" class="footer-progress">圖鑑已解鎖：0 / 0 張</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>黃黃圖鑑 — 已解鎖黃色瀑布流</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="gallery">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" aria-label="黃黃首頁">
+        <span class="brand-badge">黃黃</span>
+        <span class="brand-sub">GO YELLOW</span>
+      </a>
+      <nav class="site-nav" aria-label="主導覽列">
+        <a href="index.html" class="nav-link">首頁抽卡</a>
+        <a href="yellow.html" class="nav-link active" aria-current="page">黃黃圖鑑</a>
+        <a href="contribute.html" class="nav-link">我要投稿</a>
+        <button type="button" id="brush-toggle" class="btn-brush" aria-pressed="true" title="切換滑鼠黃色顏料軌跡">
+          🎨 顏料：開
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="gallery-header halftone-box" aria-labelledby="gallery-title">
+      <div class="gallery-title-row">
+        <div>
+          <h1 id="gallery-title" class="page-title">黃黃圖鑑瀑布流</h1>
+          <p class="page-subtitle">只有你在首頁「來去黃黃」抽到過的圖片才會解鎖出現在這裡（每次隨機展示最多 10 張）。</p>
+        </div>
+        <button type="button" id="shuffle-gallery-btn" class="btn-secondary">
+          🎲 換一批看看
+        </button>
+      </div>
+
+      <!-- 收集進度條 -->
+      <div class="progress-panel" aria-label="圖鑑解鎖進度">
+        <div class="progress-labels">
+          <span>目前圖鑑解鎖進度</span>
+          <strong id="gallery-progress-text">0 / 0 張 (0%)</strong>
+        </div>
+        <div class="progress-track">
+          <div id="gallery-progress-fill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- 7 大分類篩選器 -->
+      <div class="filter-bar" role="group" aria-label="依分類標籤篩選">
+        <button type="button" class="filter-btn active" data-tag="全部">全部</button>
+        <button type="button" class="filter-btn" data-tag="交通">交通</button>
+        <button type="button" class="filter-btn" data-tag="食物">食物</button>
+        <button type="button" class="filter-btn" data-tag="招牌">招牌</button>
+        <button type="button" class="filter-btn" data-tag="街景">街景</button>
+        <button type="button" class="filter-btn" data-tag="物品">物品</button>
+        <button type="button" class="filter-btn" data-tag="吉祥物">吉祥物</button>
+        <button type="button" class="filter-btn" data-tag="黃黃">黃黃</button>
+      </div>
+    </section>
+
+    <!-- 尚未解鎖任何圖片時的空白狀態 -->
+    <section id="gallery-empty-state" class="empty-state hidden" aria-live="polite">
+      <div class="empty-box halftone-box">
+        <p class="empty-icon">🔒</p>
+        <h2 id="empty-state-title">這裡還沒有解鎖的黃黃！</h2>
+        <p id="empty-state-desc">快回首頁按下「來去黃黃」抽卡，抽到的圖片就會自動收錄進圖鑑中。</p>
+        <a href="index.html" class="btn-primary-medium">前往首頁來去黃黃</a>
+      </div>
+    </section>
+
+    <!-- 瀑布流圖片展示區 -->
+    <section id="masonry-grid" class="masonry-grid" aria-label="已解鎖黃黃圖片列表">
+      <!-- 由 script.js 動態產生最多 10 張已解鎖圖片卡片 -->
+    </section>
+  </main>
+
+  <!-- 原生 HTML5 Dialog 大圖檢視燈箱 -->
+  <dialog id="image-modal" class="yellow-modal" aria-labelledby="modal-title">
+    <div class="modal-inner" id="modal-card-wrapper" data-rarity="R">
+      <div class="modal-top">
+        <span id="modal-rarity" class="rarity-badge" data-rarity="R">R</span>
+        <span id="modal-id" class="card-number">#001</span>
+        <button type="button" id="modal-close-btn" class="btn-close-modal" aria-label="關閉視窗">✕ 關閉</button>
+      </div>
+      <figure class="modal-figure">
+        <img id="modal-image" src="" alt="">
+      </figure>
+      <div class="modal-body">
+        <span id="modal-tag" class="tag-pill">分類</span>
+        <h2 id="modal-title" class="card-title">圖片標題</h2>
+        <p id="modal-comment" class="card-comment">「短評內容」</p>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 黃黃研究所 ｜ 純屬朋友內梗娛樂，小心太黃</p>
+      <p id="footer-progress" class="footer-progress">圖鑑已解鎖：0 / 0 張</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

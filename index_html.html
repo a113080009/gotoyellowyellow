@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>黃黃 YELLOW — 來去黃黃抽卡機</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" aria-label="黃黃首頁">
+        <span class="brand-badge">黃黃</span>
+        <span class="brand-sub">GO YELLOW</span>
+      </a>
+      <nav class="site-nav" aria-label="主導覽列">
+        <a href="index.html" class="nav-link active" aria-current="page">首頁抽卡</a>
+        <a href="yellow.html" class="nav-link">黃黃圖鑑</a>
+        <a href="contribute.html" class="nav-link">我要投稿</a>
+        <button type="button" id="brush-toggle" class="btn-brush" aria-pressed="true" title="切換滑鼠黃色顏料軌跡">
+          🎨 顏料：開
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero-gacha halftone-box" aria-labelledby="hero-title">
+      <p class="hero-kicker">RANDOM YELLOW GENERATOR</p>
+      <h1 id="hero-title" class="hero-title">今天需要一點毫無來由的黃色能量嗎？</h1>
+      <p class="hero-desc">按下按鈕隨機召喚一張黃黃，抽到的圖片會自動解鎖收錄進你的「黃黃圖鑑」裡！</p>
+      <div class="cta-wrapper">
+        <button type="button" id="gacha-btn" class="btn-primary-giant">
+          來去黃黃
+        </button>
+      </div>
+    </section>
+
+    <section class="gacha-stage" aria-live="polite" aria-label="抽卡結果區">
+      <!-- 初始未抽卡的神祕卡背 -->
+      <article id="gacha-placeholder" class="gacha-card card-back halftone-dark">
+        <div class="card-back-inner">
+          <span class="mystery-mark">？</span>
+          <p class="mystery-text">點擊上方「來去黃黃」召喚你的第一張黃色</p>
+          <p class="mystery-hint">稀有度：R / SR / SSR / UR（黃黃本人限定）</p>
+        </div>
+      </article>
+
+      <!-- 抽卡結果卡片（由 script.js 動態填充並顯示） -->
+      <article id="gacha-result-card" class="gacha-card hidden" data-rarity="R">
+        <div class="card-top-bar">
+          <span id="result-rarity" class="rarity-badge" data-rarity="R">R</span>
+          <span id="result-id" class="card-number">#001</span>
+          <span id="result-new-badge" class="new-badge hidden">NEW!</span>
+        </div>
+
+        <figure class="card-figure">
+          <img id="result-image" src="" alt="" loading="lazy">
+        </figure>
+
+        <div class="card-body">
+          <div class="card-meta">
+            <span id="result-tag" class="tag-pill">分類</span>
+            <h2 id="result-title" class="card-title">圖片標題</h2>
+          </div>
+          <p id="result-comment" class="card-comment">「無厘頭短評會出現在這裡。」</p>
+        </div>
+      </article>
+
+      <div id="gacha-secondary-actions" class="secondary-actions hidden">
+        <button type="button" id="gacha-again-btn" class="btn-secondary">再黃一次</button>
+        <a href="yellow.html" class="btn-outline">前往黃黃圖鑑查看 →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 黃黃研究所 ｜ 純屬朋友內梗娛樂，小心太黃</p>
+      <p id="footer-progress" class="footer-progress">圖鑑已解鎖：0 / 0 張</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
