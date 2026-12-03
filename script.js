@@ -88,7 +88,41 @@ function saveRoundDrawnId(id) {
     localStorage.setItem(ROUND_POOL_KEY, JSON.stringify(ids));
   }
 }
+// 為 UR 卡片動態產生隨機分布的微小純實色粉鑽（不移動、交錯閃爍）
+function applyUrDiamonds(containerEl, count = 38) {
+  if (!containerEl) return;
+  // 先清除舊的粉鑽（避免首頁重複抽卡或燈箱重複點開時越疊越多）
+  containerEl.querySelectorAll(".ur-diamond").forEach((el) => el.remove());
 
+  if (!containerEl.classList.contains("rarity-UR")) return;
+
+  // 高對比純實色粉鑽色票（在金黃底色上最顯眼）
+  const colors = ["#ff2a7a", "#ff5c93", "#d61c6c", "#00b4d8", "#9b30ff"];
+  const frag = document.createDocumentFragment();
+
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement("span");
+    dot.className = "ur-diamond";
+
+    // 隨機位置（避開最邊緣 3% 內框）
+    dot.style.top = `${3 + Math.random() * 94}%`;
+    dot.style.left = `${3 + Math.random() * 94}%`;
+
+    // 隨機極小尺寸（3px ~ 5px）
+    const size = 3 + Math.floor(Math.random() * 3);
+    dot.style.width = `${size}px`;
+    dot.style.height = `${size}px`;
+
+    // 隨機顏色、隨機閃爍週期與錯開延遲（避免整片同時亮暗）
+    dot.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    dot.style.setProperty("--dur", `${(0.7 + Math.random() * 1.1).toFixed(2)}s`);
+    dot.style.setProperty("--delay", `-${(Math.random() * 2).toFixed(2)}s`);
+
+    frag.appendChild(dot);
+  }
+
+  containerEl.appendChild(frag);
+}
 // 1. 首頁抽卡邏輯（本輪不重複 ＋ 3 秒翻轉 ＋ 重置保留圖鑑）
 function initHomePage() {
   const drawBtn = document.getElementById("draw-btn");
@@ -139,6 +173,7 @@ function initHomePage() {
       saveRoundDrawnId(picked.id);
 
       cardBox.className = `card-box show reveal-pop rarity-${picked.rarity}`;
+      applyUrDiamonds(cardBox, 42); // 若為 UR 卡片自動撒上 42 顆隨機小粉鑽
       cardRarity.textContent = picked.rarity;
       cardTag.textContent = `#${picked.tag}`;
       cardImg.src = picked.src;
@@ -165,7 +200,7 @@ function initGalleryPage() {
   const modalBox = document.getElementById("modal-box");
 
   // 稀有度權重對照表（用於排序）
-  const RARITY_RANK = { R: 1, SR: 2, SSR: 3, UR: 4 };
+  const RARITY_RANK = { R: 4, SR: 3, SSR: 2, UR: 1 };
 
   let currentTag = "ALL";
   let sortBy = "id";     // "id"（編號） | "rarity"（稀有度） | "order"（獲得順序）
@@ -229,6 +264,7 @@ function initGalleryPage() {
       `;
       card.addEventListener("click", () => {
         modalBox.className = `modal-card rarity-${item.rarity}`;
+        applyUrDiamonds(modalBox, 48); // 大圖視窗撒上 48 顆隨機小粉鑽
         document.getElementById("modal-rarity").textContent = item.rarity;
         document.getElementById("modal-tag").textContent = `#${item.tag}`;
         document.getElementById("modal-img").src = item.src;
@@ -236,6 +272,7 @@ function initGalleryPage() {
         modal.classList.add("open");
       });
       grid.appendChild(card);
+      applyUrDiamonds(card, 32); // 圖鑑卡片撒上 32 顆隨機小粉鑽
     });
   }
 
