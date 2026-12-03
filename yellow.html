@@ -34,6 +34,12 @@
         <button type="button" class="filter-btn" data-tag="黃黃">黃黃</button>
       </div>
       <div class="filter-group">
+        <select id="sort-by" class="filter-btn" aria-label="排序依據">
+          <option value="id">照編號</option>
+          <option value="rarity">照稀有度</option>
+          <option value="order">照獲得順序</option>
+        </select>
+        <button type="button" id="sort-dir" class="action-btn">正序 ↑</button>
         <span id="unlock-count" class="count-badge">0 / 0</span>
       </div>
     </section>

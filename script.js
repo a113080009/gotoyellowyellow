@@ -27,25 +27,27 @@ const YELLOW_GALLERY = [
   { id: "y06", tag: "吉祥物", rarity: "SSR", quote: "這是什麼鬼地方啊！", src: "assets/images/香蕉魔人_社長ver.jpg" },
   { id: "y07", tag: "吉祥物", rarity: "SSR", quote: "露出馬腳", src: "assets/images/香蕉魔人_高夜嵐ver.png" },
   { id: "y08", tag: "物品", rarity: "SSR", quote: "2077", src: "assets/images/二零七七.png" },
-  { id: "y09", tag: "物品", rarity: "R", quote: "Mikey...", src: "assets/images/mikey.jpg" },
-  { id: "y10", tag: "物品", rarity: "R", quote: "Mikey啊...", src: "assets/images/mikey2.jpg" },
-  { id: "y11", tag: "物品", rarity: "R", quote: "小巴...", src: "assets/images/usaki.jpg" },
+  { id: "y09", tag: "吉祥物", rarity: "R", quote: "Mikey...", src: "assets/images/mikey.jpg" },
+  { id: "y10", tag: "吉祥物", rarity: "R", quote: "Mikey啊...", src: "assets/images/mikey2.jpg" },
+  { id: "y11", tag: "吉祥物", rarity: "R", quote: "小巴...", src: "assets/images/usaki.jpg" },
   { id: "y12", tag: "物品", rarity: "R", quote: "古人色色", src: "assets/images/古人驚嘆號.jpg" },
-  { id: "y13", tag: "物品", rarity: "R", quote: "奴才", src: "assets/images/奴才.jpg" },
+  { id: "y13", tag: "吉祥物", rarity: "R", quote: "奴才", src: "assets/images/奴才.jpg" },
   { id: "y14", tag: "食物", rarity: "R", quote: "我不知道為什麼拍這個", src: "assets/images/昏睡紅茶.jpg" },
   { id: "y15", tag: "食物", rarity: "R", quote: "炙燒稻禾壽司", src: "assets/images/炙燒稻禾壽司.jpg" },
   { id: "y16", tag: "食物", rarity: "R", quote: "酥皮濃湯", src: "assets/images/酥皮濃湯.jpg" },
-  { id: "y17", tag: "物品", rarity: "R", quote: "海綿寶寶3Dver(這是社長拼的)", src: "assets/images/海綿寶寶3D.jpg" },
+  { id: "y17", tag: "吉祥物", rarity: "R", quote: "海綿寶寶3Dver(這是社長拼的)", src: "assets/images/海綿寶寶3D.jpg" },
   { id: "y18", tag: "食物", rarity: "R", quote: "阿普嚕派！", src: "assets/images/蘋果派.jpg" },
   { id: "y19", tag: "物品", rarity: "SR", quote: "卑鄙的奴才", src: "assets/images/卑鄙的奴才.jpg" },
-  { id: "y20", tag: "物品", rarity: "SR", quote: "天上天下、唯我獨尊", src: "assets/images/釋迦如泥.jpg" },
-  { id: "y21", tag: "物品", rarity: "SR", quote: "螃蟹", src: "assets/images/螃蟹.jpg" },
+  { id: "y20", tag: "物品", rarity: "R", quote: "天上天下、唯我獨尊", src: "assets/images/釋迦如泥.jpg" },
+  { id: "y21", tag: "物品", rarity: "R", quote: "螃蟹", src: "assets/images/螃蟹.jpg" },
   { id: "y22", tag: "物品", rarity: "SR", quote: "小金人", src: "assets/images/小金人in洗手台.jpg" },
-  { id: "y23", tag: "物品", rarity: "SR", quote: "小金人in", src: "assets/images/小金人in櫃子.jpg" },
+  { id: "y23", tag: "物品", rarity: "R", quote: "小金人in", src: "assets/images/小金人in櫃子.jpg" },
   { id: "y24", tag: "交通", rarity: "SSR", quote: "通學路", src: "assets/images/通學路.jpg" },
-  { id: "y25", tag: "物品", rarity: "SSR", quote: "應該是皮卡丘", src: "assets/images/皮卡丘.jpg" },
-  { id: "y26", tag: "物品", rarity: "SR", quote: "付款129", src: "assets/images/付款129.jpg" },
-  { id: "y27", tag: "物品", rarity: "SR", quote: "屁屁咪包包", src: "assets/images/迷你夏.jpeg" }
+  { id: "y25", tag: "吉祥物", rarity: "SSR", quote: "應該是皮卡丘", src: "assets/images/皮卡丘.jpg" },
+  { id: "y26", tag: "物品", rarity: "R", quote: "付款129", src: "assets/images/付款129.jpg" },
+  { id: "y27", tag: "物品", rarity: "SR", quote: "屁屁咪包包", src: "assets/images/迷你夏.jpeg" },
+  { id: "y28", tag: "吉祥物", rarity: "SR", quote: "憤怒的黃色小鳥", src: "assets/images/憤怒的黃色小鳥.jpg" },
+  { id: "y29", tag: "網路", rarity: "SSR", quote: "我上課不專心、不在意是因為偷偷看你", src: "assets/images/黃氏兄弟.jpg" },
 ];
 
 const STORAGE_KEY = "yellow_unlocked_ids";   // 圖鑑永久解鎖紀錄（重置不會清空）
@@ -150,35 +152,40 @@ function initHomePage() {
   });
 }
 
-// 2. 黃黃圖鑑瀑布流邏輯
+// 2. 黃黃圖鑑瀑布流邏輯（支援照編號 / 稀有度 / 獲得順序 ＋ 正序 / 倒序切換）
 function initGalleryPage() {
   const grid = document.getElementById("gallery-grid");
   if (!grid) return;
 
   const countBadge = document.getElementById("unlock-count");
-  const filterBtns = document.querySelectorAll(".filter-btn");
+  const filterBtns = document.querySelectorAll("#tag-filters .filter-btn");
+  const sortBySelect = document.getElementById("sort-by");
+  const sortDirBtn = document.getElementById("sort-dir");
   const modal = document.getElementById("img-modal");
   const modalBox = document.getElementById("modal-box");
 
+  // 稀有度權重對照表（用於排序）
+  const RARITY_RANK = { R: 1, SR: 2, SSR: 3, UR: 4 };
+
   let currentTag = "ALL";
+  let sortBy = "id";     // "id"（編號） | "rarity"（稀有度） | "order"（獲得順序）
+  let isAsc = true;      // true = 正序, false = 倒序
 
   function renderGallery() {
     const unlockedIds = getUnlockedIds();
 
-    // 先篩選出目前分類的「全部卡片」作為分母
+    // 1. 先篩選目前標籤的「全部卡片」作為分母
     const categoryAllItems =
       currentTag === "ALL"
         ? YELLOW_GALLERY
         : YELLOW_GALLERY.filter((item) => item.tag === currentTag);
 
-    // 再從該分類中篩選出「已解鎖卡片」作為分子
+    // 2. 篩選出「已解鎖卡片」作為分子
     const unlockedItems = categoryAllItems.filter((item) =>
       unlockedIds.includes(item.id)
     );
 
-    // 動態更新右上角進度（例如切到「黃黃」就會顯示 1 / 1，切回「全部」顯示 14 / 27）
     countBadge.textContent = `${unlockedItems.length} / ${categoryAllItems.length}`;
-
     grid.innerHTML = "";
 
     if (unlockedItems.length === 0) {
@@ -189,10 +196,27 @@ function initGalleryPage() {
 
     grid.className = "masonry-grid";
 
-    // 不設上限，顯示全部已解鎖的圖片
-    const shuffled = [...unlockedItems].sort(() => Math.random() - 0.5);
+    // 3. 依照選擇的條件進行排序
+    const sortedItems = [...unlockedItems].sort((a, b) => {
+      let diff = 0;
 
-    shuffled.forEach((item) => {
+      if (sortBy === "rarity") {
+        // 正序：R -> SR -> SSR -> UR；若同稀有度則依編號排
+        diff = (RARITY_RANK[a.rarity] || 0) - (RARITY_RANK[b.rarity] || 0);
+        if (diff === 0) diff = a.id.localeCompare(b.id);
+      } else if (sortBy === "order") {
+        // 正序：最早抽到 -> 最新抽到（依 unlockedIds 陣列索引）
+        diff = unlockedIds.indexOf(a.id) - unlockedIds.indexOf(b.id);
+      } else {
+        // 預設 "id" 正序：y00 -> y26
+        diff = a.id.localeCompare(b.id);
+      }
+
+      return isAsc ? diff : -diff;
+    });
+
+    // 4. 渲染瀑布流卡片
+    sortedItems.forEach((item) => {
       const card = document.createElement("article");
       card.className = `masonry-item rarity-${item.rarity}`;
       card.innerHTML = `
@@ -215,6 +239,7 @@ function initGalleryPage() {
     });
   }
 
+  // 分類標籤點擊
   filterBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       filterBtns.forEach((b) => b.classList.remove("active"));
@@ -223,6 +248,23 @@ function initGalleryPage() {
       renderGallery();
     });
   });
+
+  // 排序依據切換
+  if (sortBySelect) {
+    sortBySelect.addEventListener("change", (e) => {
+      sortBy = e.target.value;
+      renderGallery();
+    });
+  }
+
+  // 正序 / 倒序切換
+  if (sortDirBtn) {
+    sortDirBtn.addEventListener("click", () => {
+      isAsc = !isAsc;
+      sortDirBtn.textContent = isAsc ? "正序 ↑" : "倒序 ↓";
+      renderGallery();
+    });
+  }
 
   modal.addEventListener("click", (e) => {
     if (e.target === modal) modal.classList.remove("open");
