@@ -451,15 +451,15 @@ main {
   color: var(--color-primary);
 }
 
-/* 瀑布流 */
+/* 橫向 Z 字排列（從左到右排滿 3 欄再往下換行） */
 .masonry-grid {
-  column-count: 3;
-  column-gap: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  align-items: start; /* 保留各張照片原本的高低錯落感；若想每排等高可刪除此行 */
 }
 
 .masonry-item {
-  break-inside: avoid;
-  margin-bottom: 18px;
   border: 3px solid var(--color-ink);
   box-shadow: 5px 5px 0 var(--color-ink);
   padding: 12px;
@@ -622,6 +622,6 @@ main {
   }
 
   .masonry-grid {
-    column-count: 1;
+    grid-template-columns: 1fr;
   }
 }
