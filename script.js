@@ -44,7 +44,8 @@ const YELLOW_GALLERY = [
   { id: "y23", tag: "物品", rarity: "SR", quote: "小金人in", src: "assets/images/小金人in櫃子.jpg" },
   { id: "y24", tag: "交通", rarity: "SSR", quote: "通學路", src: "assets/images/通學路.jpg" },
   { id: "y25", tag: "物品", rarity: "SSR", quote: "應該是皮卡丘", src: "assets/images/皮卡丘.jpg" },
-  { id: "y26", tag: "物品", rarity: "SR", quote: "付款129", src: "assets/images/付款129.jpg" }
+  { id: "y26", tag: "物品", rarity: "SR", quote: "付款129", src: "assets/images/付款129.jpg" },
+  { id: "y27", tag: "物品", rarity: "SR", quote: "屁屁咪包包", src: "assets/images/迷你夏.jpeg" }
 ];
 
 const STORAGE_KEY = "yellow_unlocked_ids";   // 圖鑑永久解鎖紀錄（重置不會清空）
