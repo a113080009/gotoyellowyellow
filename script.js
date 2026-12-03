@@ -1,4 +1,4 @@
-// 內建 SVG 佔位圖產生器（無外部圖檔時可直接顯示純實色圖卡，日後替換成 assets/images/xxx.jpg 即可）
+// 內建 SVG 佔位圖產生器
 function makeYellowSvg(label, bgHex = "#ffe254", shape = "circle") {
   const art =
     shape === "char"
@@ -44,13 +44,15 @@ const YELLOW_GALLERY = [
   { id: "y23", tag: "物品", rarity: "SR", quote: "小金人in", src: "assets/images/小金人in櫃子.jpg" },
   { id: "y24", tag: "交通", rarity: "SSR", quote: "通學路", src: "assets/images/通學路.jpg" },
   { id: "y25", tag: "物品", rarity: "SSR", quote: "應該是皮卡丘", src: "assets/images/皮卡丘.jpg" },
-  { id: "y26", tag: "物品", rarity: "SR", quote: "付款129", src: "assets/images/付款129.jpg" },
+  { id: "y26", tag: "物品", rarity: "SR", quote: "付款129", src: "assets/images/付款129.jpg" }
 ];
 
-const STORAGE_KEY = "yellow_unlocked_ids";
+const STORAGE_KEY = "yellow_unlocked_ids";   // 圖鑑永久解鎖紀錄（重置不會清空）
+const ROUND_POOL_KEY = "yellow_round_drawn"; // 本輪已抽過紀錄（重置時只清這個）
 const BRUSH_KEY = "yellow_brush_enabled";
 const OWNER_EMAIL = "lungo941025@gmail.com";
 
+// 圖鑑永久解鎖讀寫（之前不小心刪掉的兩個函式）
 function getUnlockedIds() {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
@@ -67,7 +69,24 @@ function saveUnlockedId(id) {
   }
 }
 
-// 1. 首頁抽卡邏輯（不重複抽取 ＋ 10 秒 3D 翻轉蓄力揭曉）
+// 本輪卡池已抽讀寫
+function getRoundDrawnIds() {
+  try {
+    return JSON.parse(localStorage.getItem(ROUND_POOL_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRoundDrawnId(id) {
+  const ids = getRoundDrawnIds();
+  if (!ids.includes(id)) {
+    ids.push(id);
+    localStorage.setItem(ROUND_POOL_KEY, JSON.stringify(ids));
+  }
+}
+
+// 1. 首頁抽卡邏輯（本輪不重複 ＋ 3 秒翻轉 ＋ 重置保留圖鑑）
 function initHomePage() {
   const drawBtn = document.getElementById("draw-btn");
   if (!drawBtn) return;
@@ -80,27 +99,21 @@ function initHomePage() {
 
   let isDrawing = false;
 
-  // 檢查是否全部抽完，更新按鈕文字
   function syncDrawButtonState() {
-    const unlockedIds = getUnlockedIds();
-    const remaining = YELLOW_GALLERY.filter((item) => !unlockedIds.includes(item.id));
-    if (remaining.length === 0) {
-      drawBtn.textContent = "全部黃完了（重置）";
-    } else {
-      drawBtn.textContent = "來去黃黃";
-    }
+    const drawnIds = getRoundDrawnIds();
+    const remaining = YELLOW_GALLERY.filter((item) => !drawnIds.includes(item.id));
+    drawBtn.textContent = remaining.length === 0 ? "全部黃完（重置卡片）" : "來去黃黃";
   }
   syncDrawButtonState();
 
   drawBtn.addEventListener("click", () => {
     if (isDrawing) return;
 
-    const unlockedIds = getUnlockedIds();
-    const pool = YELLOW_GALLERY.filter((item) => !unlockedIds.includes(item.id));
+    const drawnIds = getRoundDrawnIds();
+    const pool = YELLOW_GALLERY.filter((item) => !drawnIds.includes(item.id));
 
-    // 若全部抽完，點擊可重置紀錄重新來過
     if (pool.length === 0) {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(ROUND_POOL_KEY);
       cardBox.className = "card-box";
       syncDrawButtonState();
       return;
@@ -110,19 +123,17 @@ function initHomePage() {
     drawBtn.disabled = true;
     drawBtn.textContent = "正在黃黃...";
 
-    // 預先抽出結果（但 10 秒後才寫入畫面與圖鑑）
     const picked = pool[Math.floor(Math.random() * pool.length)];
 
-    // 進入 10 秒卡背翻轉階段（隱藏正面資料，防偷看）
     cardRarity.textContent = "?";
     cardTag.textContent = "#???";
     cardImg.src = "";
     cardQuote.textContent = "？？？";
     cardBox.className = "card-box show flipping";
 
-    // 第 10 秒（10000ms）定格亮出結果
     setTimeout(() => {
       saveUnlockedId(picked.id);
+      saveRoundDrawnId(picked.id);
 
       cardBox.className = `card-box show reveal-pop rarity-${picked.rarity}`;
       cardRarity.textContent = picked.rarity;
@@ -138,13 +149,12 @@ function initHomePage() {
   });
 }
 
-// 2. 黃黃圖鑑瀑布流邏輯（僅顯示已抽到圖片，每次隨機最多 10 張）
+// 2. 黃黃圖鑑瀑布流邏輯
 function initGalleryPage() {
   const grid = document.getElementById("gallery-grid");
   if (!grid) return;
 
   const countBadge = document.getElementById("unlock-count");
-  const rerollBtn = document.getElementById("reroll-btn");
   const filterBtns = document.querySelectorAll(".filter-btn");
   const modal = document.getElementById("img-modal");
   const modalBox = document.getElementById("modal-box");
@@ -153,12 +163,20 @@ function initGalleryPage() {
 
   function renderGallery() {
     const unlockedIds = getUnlockedIds();
-    countBadge.textContent = `${unlockedIds.length} / ${YELLOW_GALLERY.length}`;
 
-    let unlockedItems = YELLOW_GALLERY.filter((item) => unlockedIds.includes(item.id));
-    if (currentTag !== "ALL") {
-      unlockedItems = unlockedItems.filter((item) => item.tag === currentTag);
-    }
+    // 先篩選出目前分類的「全部卡片」作為分母
+    const categoryAllItems =
+      currentTag === "ALL"
+        ? YELLOW_GALLERY
+        : YELLOW_GALLERY.filter((item) => item.tag === currentTag);
+
+    // 再從該分類中篩選出「已解鎖卡片」作為分子
+    const unlockedItems = categoryAllItems.filter((item) =>
+      unlockedIds.includes(item.id)
+    );
+
+    // 動態更新右上角進度（例如切到「黃黃」就會顯示 1 / 1，切回「全部」顯示 14 / 27）
+    countBadge.textContent = `${unlockedItems.length} / ${categoryAllItems.length}`;
 
     grid.innerHTML = "";
 
@@ -170,7 +188,8 @@ function initGalleryPage() {
 
     grid.className = "masonry-grid";
 
-    const shuffled = [...unlockedItems].sort(() => Math.random() - 0.5).slice(0, 10);
+    // 不設上限，顯示全部已解鎖的圖片
+    const shuffled = [...unlockedItems].sort(() => Math.random() - 0.5);
 
     shuffled.forEach((item) => {
       const card = document.createElement("article");
@@ -204,8 +223,6 @@ function initGalleryPage() {
     });
   });
 
-  rerollBtn.addEventListener("click", renderGallery);
-
   modal.addEventListener("click", (e) => {
     if (e.target === modal) modal.classList.remove("open");
   });
@@ -225,16 +242,12 @@ function initContributePage() {
     const quote = document.getElementById("quote-input").value.trim();
 
     const subject = encodeURIComponent(`[來去黃黃投稿] #${tag} - ${name}`);
-    const body = encodeURIComponent(`投稿人：${name}
-分類：${tag}
-短評：${quote}
-
-（請記得附加黃色圖片檔）`);
+    const body = encodeURIComponent(`投稿人：${name}\n分類：${tag}\n短評：${quote}\n\n（請記得附加黃色圖片檔）`);
     window.location.href = `mailto:${OWNER_EMAIL}?subject=${subject}&body=${body}`;
   });
 }
 
-// 4. 全站黃色顏料游標軌跡（純實色 #ffe254）
+// 4. 全站黃色顏料游標軌跡
 function initPaintTrail() {
   const canvas = document.getElementById("paint-canvas");
   const toggleBtn = document.getElementById("toggle-brush");
