@@ -168,7 +168,51 @@ main {
   display: block;
   animation: popIn 0.22s ease-out;
 }
+/* 抽卡中鎖定按鈕樣式 */
+.big-yellow-btn:disabled {
+  background-color: var(--color-bg);
+  cursor: not-allowed;
+  transform: translate(4px, 4px);
+  box-shadow: 4px 4px 0 var(--color-ink);
+}
 
+/* 10 秒 3D 卡片翻轉蓄力動畫（純實色卡背遮罩，防劇透） */
+.card-box.flipping {
+  background-color: var(--color-primary);
+  animation: cardFlip3s 3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.card-box.flipping::before {
+  content: "？";
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-primary);
+  color: var(--color-ink);
+  font-size: 6rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+
+/* 第 10 秒翻開瞬間彈跳強調 */
+.card-box.reveal-pop {
+  animation: revealBounce 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+@keyframes cardFlip3s {
+  0%   { transform: perspective(900px) rotateY(0deg) scale(0.92); }
+  35%  { transform: perspective(900px) rotateY(720deg) scale(0.98); }
+  75%  { transform: perspective(900px) rotateY(1260deg) scale(1.03); }
+  100% { transform: perspective(900px) rotateY(1440deg) scale(1); }
+}
+
+@keyframes revealBounce {
+  0%   { transform: scale(0.88); }
+  60%  { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
 @keyframes popIn {
   0% { transform: scale(0.92); }
   100% { transform: scale(1); }
