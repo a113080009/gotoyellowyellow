@@ -231,20 +231,28 @@ function initGalleryPage() {
   renderGallery();
 }
 
-// 3. 投稿表單 mailto 邏輯
+// 3. 投稿表單邏輯（直接開啟網頁版 Gmail ＋ 自動複製內容）
 function initContributePage() {
   const form = document.getElementById("contribute-form");
   if (!form) return;
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("sender-name").value.trim();
     const tag = document.getElementById("tag-select").value;
     const quote = document.getElementById("quote-input").value.trim();
 
-    const subject = encodeURIComponent(`[來去黃黃投稿] #${tag} - ${name}`);
-    const body = encodeURIComponent(`投稿人：${name}\n分類：${tag}\n短評：${quote}\n\n（請記得附加黃色圖片檔）`);
-    window.location.href = `mailto:${OWNER_EMAIL}?subject=${subject}&body=${body}`;
+    const subjectText = `[來去黃黃投稿] #${tag} - ${name}`;
+    const bodyText = `投稿人：${name}\n分類：${tag}\n簡介：${quote}\n\n（請記得附加黃色圖片檔）`;
+
+    // 1. 嘗試複製一份到剪貼簿備用
+    try {
+      await navigator.clipboard.writeText(`收件人：${OWNER_EMAIL}\n主旨：${subjectText}\n\n${bodyText}`);
+    } catch {}
+
+    // 2. 直接用新分頁開啟網頁版 Gmail 寫信（電腦與手機皆適用）
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(OWNER_EMAIL)}&su=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`;
+    window.open(gmailUrl, "_blank");
   });
 }
 

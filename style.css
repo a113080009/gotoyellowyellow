@@ -6,7 +6,7 @@
   --shadow-offset: 4px;
 
   /* 稀有度飽和度階層（純實色，無漸層）：R -> SR -> SSR -> UR 越稀有越亮越飽和 */
-  --yellow-r: #ebe0ab;
+  --yellow-r: #f0e5b2;
   --yellow-sr: #f7e486;
   --yellow-ssr: #ffe254;
   --yellow-ur: #ffd000;
@@ -560,7 +560,7 @@ main {
 .form-group input:focus,
 .form-group select:focus {
   outline: none;
-  background: var(--color-primary);
+  background: var(--yellow-sr);
 }
 
 .submit-btn {
@@ -584,7 +584,7 @@ main {
   margin-top: 14px;
   padding: 10px;
   border: 2px dashed var(--color-ink);
-  background: var(--color-primary);
+  background: var(--yellow-r);
   font-weight: 800;
   font-size: 0.95rem;
   text-align: center;
