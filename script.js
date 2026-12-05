@@ -48,12 +48,14 @@ const YELLOW_GALLERY = [
   { id: "y027", tag: "物品", rarity: "SR", quote: "屁屁咪包包", src: "assets/images/迷你夏.jpeg" },
   { id: "y028", tag: "吉祥物", rarity: "SR", quote: "憤怒的黃色小鳥", src: "assets/images/憤怒的黃色小鳥.jpg" },
   { id: "y029", tag: "網路", rarity: "SSR", quote: "我上課不專心、不在意是因為偷偷看你", src: "assets/images/黃氏兄弟.jpg" },
+  { id: "y030", tag: "網路", rarity: "SR", quote: "終...？也是黃黃？", src: "assets/images/Endfield.png" },
+  { id: "y031", tag: "吉祥物", rarity: "R", quote: "怎麼有人畫這麼邪惡的東西", src: "assets/images/米人腳臭圖.png" },
 ];
 
 const STORAGE_KEY = "yellow_unlocked_ids";   // 圖鑑永久解鎖紀錄（重置不會清空）
 const ROUND_POOL_KEY = "yellow_round_drawn"; // 本輪已抽過紀錄（重置時只清這個）
 const BRUSH_KEY = "yellow_brush_enabled";
-const OWNER_EMAIL = "lungo941025@gmail.com";
+const OWNER_EMAIL = "101008xdes@gmail.com";
 
 // 圖鑑永久解鎖讀寫（之前不小心刪掉的兩個函式）
 function getUnlockedIds() {
