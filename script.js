@@ -217,8 +217,8 @@ function initGalleryPage() {
   const RARITY_RANK = { R: 1, SR: 2, SSR: 3, UR: 4 };
 
   let currentTag = "ALL";
-  let sortBy = "id";     // "id"（編號） | "rarity"（稀有度） | "order"（獲得順序）
-  let isAsc = true;      // true = 正序, false = 倒序
+  let sortBy = "rarity";     // "id"（編號） | "rarity"（稀有度） | "order"（獲得順序）
+  let isAsc = false;      // true = 正序, false = 倒序
 
   function renderGallery() {
     const unlockedIds = getUnlockedIds();
@@ -256,9 +256,6 @@ function initGalleryPage() {
       } else if (sortBy === "order") {
         // 正序：最早抽到 -> 最新抽到（依 unlockedIds 陣列索引）
         diff = unlockedIds.indexOf(a.id) - unlockedIds.indexOf(b.id);
-      } else {
-        // 預設 "id" 正序：y00 -> y26
-        diff = a.id.localeCompare(b.id);
       }
 
       return isAsc ? diff : -diff;
