@@ -50,6 +50,7 @@ const YELLOW_GALLERY = [
   { id: "y029", tag: "網路", rarity: "SSR", quote: "我上課不專心、不在意是因為偷偷看你", src: "assets/images/黃氏兄弟.jpg" },
   { id: "y030", tag: "網路", rarity: "SR", quote: "終...？也是黃黃？", src: "assets/images/Endfield.png" },
   { id: "y031", tag: "吉祥物", rarity: "R", quote: "怎麼有人畫這麼邪惡的東西", src: "assets/images/米人腳臭圖.png" },
+  { id: "y032", tag: "吉祥物", rarity: "SR", quote: "米人-黃金純享版", src: "assets/images/黃金米人,jpg" },
 ];
 
 const STORAGE_KEY = "yellow_unlocked_ids";   // 圖鑑永久解鎖紀錄（重置不會清空）
