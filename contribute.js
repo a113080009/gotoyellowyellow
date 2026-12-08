@@ -68,7 +68,7 @@
       form.reset();
       preview.hidden = true;
       if (previewUrl) URL.revokeObjectURL(previewUrl);
-      say("投稿成功！審核通過後就會加入抽卡圖庫，謝謝你的黃黃！");
+      say("投稿成功！審核通過後就會加入抽卡圖庫，謝謝你來黃黃！");
     } catch (error) {
       say(error.name === "TypeError" || error.name === "TimeoutError"
         ? "連線中斷，暫時無法確認投稿結果，請稍後再試。"
