@@ -1,0 +1,5 @@
+# 雲端秘密只留在 Supabase Dashboard，避免誤提交本機設定。
+.env
+.env.*
+supabase/functions/.env*
+supabase/.temp/

@@ -1,0 +1,2 @@
+[functions.submit-image]
+verify_jwt = false

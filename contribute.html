@@ -23,9 +23,17 @@
 
   <main>
     <form id="contribute-form" class="form-card">
+      <h1>投稿黃黃</h1>
+      <p class="form-note">分享你發現的黃黃，不用登入。審核通過後就會加入圖庫！</p>
+      <div class="form-group">
+        <label for="image-input">選擇圖片</label>
+        <input type="file" id="image-input" accept="image/jpeg,image/png,image/webp" required />
+        <p class="form-note">JPG、PNG、WebP，10 MB 以內；送出時會自動縮圖。</p>
+        <img id="image-preview" class="upload-preview" alt="投稿圖片預覽" hidden />
+      </div>
       <div class="form-group">
         <label for="sender-name">暱稱</label>
-        <input type="text" id="sender-name" required placeholder="匿名投稿" />
+        <input type="text" id="sender-name" maxlength="30" required placeholder="大家怎麼稱呼你？" />
       </div>
 
       <div class="form-group">
@@ -45,11 +53,15 @@
         <input type="text" id="quote-input" maxlength="20" required placeholder="路上看到的黃黃" />
       </div>
 
-      <button type="submit" class="submit-btn">寄出黃黃</button>
-      <p class="mail-hint">點擊後跳轉信箱，記得附加黃色圖片檔</p>
+      <p class="form-note">請上傳有權分享的圖片，避免包含個資。暱稱僅供管理員審核使用。</p>
+      <button type="submit" class="submit-btn">送出黃黃</button>
+      <p id="submit-status" class="status-message" role="status" aria-live="polite"></p>
     </form>
   </main>
 
+  <script src="supabase-config.js"></script>
+  <script src="cloud.js"></script>
   <script src="script.js"></script>
+  <script src="contribute.js"></script>
 </body>
 </html>

@@ -12,6 +12,23 @@
   --yellow-ur: #ffd000;
 }
 
+/* 投稿與審核沿用網站原本的色彩、按鈕和表單。 */
+[hidden] { display: none !important; }
+.form-card h1 { margin: 0 0 12px; font-size: 1.6rem; }
+.form-note { margin: 10px 0 18px; font-size: 0.95rem; }
+.upload-preview { display: block; max-width: 100%; max-height: 320px; margin: 14px auto 0; border: 2px solid var(--color-ink); }
+.status-message { margin: 16px auto; max-width: 1080px; white-space: pre-line; }
+.status-message:empty { display: none; }
+.status-message.is-error { color: #9b182a; }
+.submit-btn:disabled, .action-btn:disabled { opacity: 0.6; cursor: wait; }
+.review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.review-card { padding: 18px; background: var(--color-bg); border: var(--border-w) solid var(--color-ink); box-shadow: 4px 4px 0 var(--color-ink); }
+.review-card > img { width: 100%; height: 260px; object-fit: contain; background: #fff; }
+.review-card > p { margin: 12px 0; overflow-wrap: anywhere; }
+.review-card label { display: block; }
+.review-card input, .review-card select { display: block; width: 100%; margin-top: 6px; }
+.reject-btn { margin-top: 12px; }
+
 * {
   box-sizing: border-box;
   margin: 0;

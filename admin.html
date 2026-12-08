@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>投稿審核｜來去黃黃</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header><div class="nav-wrap">
+    <a href="index.html" class="logo">來去黃黃</a>
+    <nav><a href="index.html">回網站</a><button id="logout-btn" class="brush-btn" hidden>登出</button></nav>
+  </div></header>
+  <main>
+    <form id="admin-login" class="form-card">
+      <h1>投稿審核</h1>
+      <p class="form-note">管理員登入後，就能審核朋友們的黃黃。</p>
+      <div class="form-group"><label for="admin-email">Email</label><input id="admin-email" type="email" autocomplete="username" required /></div>
+      <div class="form-group"><label for="admin-password">密碼</label><input id="admin-password" type="password" autocomplete="current-password" required /></div>
+      <button type="submit" class="submit-btn">登入</button>
+    </form>
+    <p id="admin-status" class="status-message" role="status" aria-live="polite"></p>
+    <section id="review-panel" hidden>
+      <div class="toolbar"><h1>待審核的黃黃</h1><button id="refresh-btn" class="action-btn">重新整理</button></div>
+      <p class="form-note">確認圖片沒問題，選好等級，再按「通過並發布」。每次最多顯示 50 筆。</p>
+      <div id="review-list" class="review-grid"></div>
+    </section>
+  </main>
+  <script src="supabase-config.js"></script>
+  <script src="cloud.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

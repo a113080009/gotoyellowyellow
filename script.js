@@ -50,13 +50,12 @@ const YELLOW_GALLERY = [
   { id: "y029", tag: "網路", rarity: "SSR", quote: "我上課不專心、不在意是因為偷偷看你", src: "assets/images/黃氏兄弟.jpg" },
   { id: "y030", tag: "網路", rarity: "SR", quote: "終...？也是黃黃？", src: "assets/images/Endfield.png" },
   { id: "y031", tag: "吉祥物", rarity: "R", quote: "怎麼有人畫這麼邪惡的東西", src: "assets/images/米人腳臭圖.png" },
-  { id: "y032", tag: "吉祥物", rarity: "SR", quote: "大甲米人-超絕尊榮黃金純享版", src: "assets/images/黃金米人,jpg" },
+  { id: "y032", tag: "吉祥物", rarity: "SR", quote: "大甲米人-超絕尊榮黃金純享版", src: "assets/images/黃金米人.jpg" },
 ];
 
 const STORAGE_KEY = "yellow_unlocked_ids";   // 圖鑑永久解鎖紀錄（重置不會清空）
 const ROUND_POOL_KEY = "yellow_round_drawn"; // 本輪已抽過紀錄（重置時只清這個）
 const BRUSH_KEY = "yellow_brush_enabled";
-const OWNER_EMAIL = "101008xdes@gmail.com";
 
 // 圖鑑永久解鎖讀寫（之前不小心刪掉的兩個函式）
 function getUnlockedIds() {
@@ -203,7 +202,7 @@ function initGalleryPage() {
   const modalBox = document.getElementById("modal-box");
 
   // 稀有度權重對照表（用於排序）
-  const RARITY_RANK = { R: 4, SR: 3, SSR: 2, UR: 1 };
+  const RARITY_RANK = { R: 1, SR: 2, SSR: 3, UR: 4 };
 
   let currentTag = "ALL";
   let sortBy = "id";     // "id"（編號） | "rarity"（稀有度） | "order"（獲得順序）
@@ -259,12 +258,17 @@ function initGalleryPage() {
       card.className = `masonry-item rarity-${item.rarity}`;
       card.innerHTML = `
         <div class="card-header">
-          <span class="badge-rarity">${item.rarity}</span>
-          <span class="badge-tag">#${item.tag}</span>
+          <span class="badge-rarity"></span>
+          <span class="badge-tag"></span>
         </div>
-        <img src="${item.src}" alt="${item.quote}" />
-        <p class="card-quote">${item.quote}</p>
+        <img />
+        <p class="card-quote"></p>
       `;
+      card.querySelector(".badge-rarity").textContent = item.rarity;
+      card.querySelector(".badge-tag").textContent = `#${item.tag}`;
+      card.querySelector("img").src = item.src;
+      card.querySelector("img").alt = item.quote;
+      card.querySelector(".card-quote").textContent = item.quote;
       card.addEventListener("click", () => {
         modalBox.className = `modal-card rarity-${item.rarity}`;
         applyUrDiamonds(modalBox, 48); // 大圖視窗撒上 48 顆隨機小粉鑽
@@ -311,31 +315,6 @@ function initGalleryPage() {
   });
 
   renderGallery();
-}
-
-// 3. 投稿表單邏輯（直接開啟網頁版 Gmail ＋ 自動複製內容）
-function initContributePage() {
-  const form = document.getElementById("contribute-form");
-  if (!form) return;
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const name = document.getElementById("sender-name").value.trim();
-    const tag = document.getElementById("tag-select").value;
-    const quote = document.getElementById("quote-input").value.trim();
-
-    const subjectText = `[來去黃黃投稿] #${tag} - ${name}`;
-    const bodyText = `投稿人：${name}\n分類：${tag}\n簡介：${quote}\n\n（請記得附加黃色圖片檔）`;
-
-    // 1. 嘗試複製一份到剪貼簿備用
-    try {
-      await navigator.clipboard.writeText(`收件人：${OWNER_EMAIL}\n主旨：${subjectText}\n\n${bodyText}`);
-    } catch {}
-
-    // 2. 直接用新分頁開啟網頁版 Gmail 寫信（電腦與手機皆適用）
-    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(OWNER_EMAIL)}&su=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`;
-    window.open(gmailUrl, "_blank");
-  });
 }
 
 // 4. 全站黃色顏料游標軌跡
@@ -412,9 +391,46 @@ function initPaintTrail() {
   animate();
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  initPaintTrail();
+  if (window.YellowCloud?.configured && (document.getElementById("draw-btn") || document.getElementById("gallery-grid"))) {
+    const button = document.getElementById("draw-btn");
+    const notice = document.createElement("p");
+    notice.className = "status-message";
+    notice.setAttribute("role", "status");
+    notice.textContent = "正在讀取黃黃圖庫…";
+    document.querySelector("main").prepend(notice);
+    if (button) button.disabled = true;
+    let timer;
+    try {
+      const cards = await Promise.race([
+        YellowCloud.gallery(),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), 8000); }),
+      ]);
+      YELLOW_GALLERY.push(...cards);
+      notice.remove();
+      // 私人圖庫使用限時圖片網址；長時間開著網頁也定期更新網址。
+      setInterval(async () => {
+        try {
+          const fresh = await YellowCloud.gallery();
+          const replacements = new Map();
+          for (const entry of YELLOW_GALLERY) {
+            const updated = fresh.find(card => card.id === entry.id);
+            if (updated) { replacements.set(entry.src, updated.src); entry.src = updated.src; }
+          }
+          document.querySelectorAll("img").forEach(img => {
+            const next = replacements.get(img.getAttribute("src"));
+            if (next) img.src = next;
+          });
+        } catch { /* 暫時離線時保留目前卡池 */ }
+      }, 30 * 60 * 1000);
+    } catch {
+      notice.textContent = "新投稿圖庫暫時讀取不到，先玩原本的黃黃；稍後可重新整理。";
+    } finally {
+      clearTimeout(timer);
+      if (button) button.disabled = false;
+    }
+  }
   initHomePage();
   initGalleryPage();
-  initContributePage();
-  initPaintTrail();
 });
