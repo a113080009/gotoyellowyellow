@@ -218,7 +218,7 @@ function initGalleryPage() {
 
   let currentTag = "ALL";
   let sortBy = "rarity";     // "id"（編號） | "rarity"（稀有度） | "order"（獲得順序）
-  let isAsc = false;      // true = 正序, false = 倒序
+  let isAsc = true;      // true = 正序, false = 倒序
 
   function renderGallery() {
     const unlockedIds = getUnlockedIds();
