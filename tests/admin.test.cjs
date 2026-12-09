@@ -38,7 +38,7 @@ async function page(overrides = {}) {
     configured: true, hasSession: () => true, checkAdmin: async () => {},
     pending: async () => [{ id:'one', nickname:'朋友', tag:'物品', quote:'黃黃', src:'original.jpg', created_at:new Date().toISOString() }],
     catalog: async () => [{ id:'y005', tag:'交通', quote:'舊卡', rarity:'SR', src:'original.jpg' }],
-    setRarity: async () => { calls.save++; },
+    setCardDetails: async () => { calls.save++; },
     uploadCrop: async () => { calls.upload++; return 'reviewed/one/crop.jpg'; },
     reviewWithImage: async () => { calls.review++; }, ...overrides,
   };
@@ -88,15 +88,32 @@ test('恢復原圖不保存裁切，切換頁籤不清除未發布預覽', async
   assert.equal(card.querySelector('img').src, 'original.jpg'); assert.equal(calls.upload, 0);
 });
 
-test('稀有度儲存失敗保留選擇，成功可重試', async () => {
+test('分類及稀有度儲存失敗保留選擇，成功可重試並更新標籤', async () => {
   let attempts = 0;
-  const { elements } = await page({ setRarity: async (id, rarity) => {
-    assert.equal(id, 'y005'); assert.equal(rarity, 'SSR'); if (++attempts === 1) throw new Error('暫時斷線');
+  const { elements } = await page({ setCardDetails: async (id, rarity, tag) => {
+    assert.equal(id, 'y005'); assert.equal(rarity, 'SSR'); assert.equal(tag, '街景');
+    if (++attempts === 1) throw new Error('暫時斷線');
   } });
   await elements['tab-catalog'].emit('click'); await settle();
-  const card = elements['catalog-list'].children[0], select = card.querySelector('select');
-  select.value = 'SSR'; await card.emit('submit');
-  assert.equal(select.value, 'SSR'); assert.equal(select.disabled, false);
+  const card = elements['catalog-list'].children[0], [tag, rarity] = card.querySelectorAll('select');
+  assert.equal(tag.value, '交通'); assert.equal(rarity.value, 'SR');
+  tag.value = '街景'; rarity.value = 'SSR'; await card.emit('submit');
+  assert.equal(tag.value, '街景'); assert.equal(rarity.value, 'SSR'); assert.equal(tag.disabled, false); assert.equal(rarity.disabled, false);
   await card.emit('submit'); assert.equal(attempts, 2);
   assert.match(card.children.at(-1).textContent, /已儲存/);
+  assert.match(card.querySelector('p').textContent, /#街景/);
+});
+
+test('分類使用固定選項，內建黃黃保留原分類，雲端卡沿用六種投稿分類', async () => {
+  const { elements } = await page({ catalog: async () => [
+    {id:'y000',tag:'黃黃',rarity:'UR',quote:'本人',src:'a.jpg'},
+    {id:'cloud-test',tag:'物品',rarity:'SR',quote:'新卡',src:'b.jpg'},
+  ] });
+  await elements['tab-catalog'].emit('click'); await settle();
+  const [builtin, cloud] = elements['catalog-list'].children;
+  assert.equal(builtin.querySelector('select').value, '黃黃');
+  assert.equal(builtin.querySelector('select').children.length, 7);
+  assert.equal(cloud.querySelector('select').value, '物品');
+  assert.equal(cloud.querySelector('select').children.length, 6);
+  assert.equal(cloud.querySelectorAll('input').length, 0);
 });

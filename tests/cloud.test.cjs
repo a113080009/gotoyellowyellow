@@ -99,7 +99,31 @@ test('共用圖庫套用舊卡稀有度覆寫，保留所有 ID、來源與預�
   assert.equal(cards[0].rarity, 'SSR');
   assert.equal(cards[0].src, defaults[0].src);
   assert.equal(defaults[0].rarity, 'SR');
+  assert.equal(cards[0].tag, '交通');
   assert.equal(cards[1].id, 'cloud-abc');
+});
+
+test('共用圖庫套用分類覆寫，首頁與圖鑑共用相同結果且不改內建資料', async () => {
+  const defaults = [{id:'y005',tag:'交通',rarity:'SR',src:'a.jpg'}];
+  const { api } = client([{data:[]}, {data:[{card_id:'y005',tag:'街景',rarity:'SSR'}]}]);
+  const cards = await api.catalog(defaults);
+  assert.equal(cards[0].tag, '街景'); assert.equal(cards[0].rarity, 'SSR');
+  assert.equal(cards[0].id, 'y005'); assert.equal(defaults[0].tag, '交通');
+});
+
+test('舊卡及雲端卡的分類與等級以同一次管理員 RPC 儲存', async () => {
+  const { api, calls } = client([
+    {data:{access_token:'admin',expires_in:3600}}, {data:[{user_id:'admin'}]}, {data:null}, {data:null},
+  ]);
+  await api.login('admin@example.com','password');
+  await api.setCardDetails('y005','SSR','街景');
+  await api.setCardDetails('cloud-abc','SR','食物');
+  assert.deepEqual(JSON.parse(calls[2].options.body), {card_id:'y005',new_rarity:'SSR',new_tag:'街景'});
+  assert.deepEqual(JSON.parse(calls[3].options.body), {card_id:'cloud-abc',new_rarity:'SR',new_tag:'食物'});
+  assert.ok(calls.slice(2).every(call => call.options.headers.get('Authorization') === 'Bearer admin'));
+  const guest = client([]);
+  await assert.rejects(guest.api.setCardDetails('y005','SSR','街景'), /先登入/);
+  assert.equal(guest.calls.length, 0);
 });
 
 test('修改舊卡與雲端卡均要求管理員 session', async () => {
