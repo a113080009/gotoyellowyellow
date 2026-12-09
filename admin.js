@@ -155,20 +155,23 @@
         const card = document.createElement("form"); card.className = "review-card";
         const image = document.createElement("img"); image.src = row.src; image.alt = row.quote; image.loading = "lazy";
         const info = document.createElement("p"); info.textContent = `${row.quote} · #${row.tag}`;
+        // GitHub 內建卡片另有既有的「黃黃」分類；新投稿沿用原本六種分類。
+        const tag = select(row.id.startsWith("cloud-") ? tags : [...tags, "黃黃"], row.tag);
         const rarity = select(["R", "SR", "SSR", "UR"], row.rarity);
         const save = document.createElement("button"); save.type = "submit"; save.className = "submit-btn"; save.textContent = "儲存";
         const result = document.createElement("p"); result.className = "card-status"; result.setAttribute("role", "status");
         let saving = false;
         card.addEventListener("submit", async event => {
           event.preventDefault(); if (saving) return;
-          saving = true; save.disabled = rarity.disabled = true; result.textContent = "儲存中…";
+          saving = true; save.disabled = rarity.disabled = tag.disabled = true; result.textContent = "儲存中…";
           try {
-            await YellowCloud.setRarity(row.id, rarity.value);
+            await YellowCloud.setCardDetails(row.id, rarity.value, tag.value);
+            info.textContent = `${row.quote} · #${tag.value}`;
             result.textContent = "已儲存，玩家重新整理網站後就會更新。";
           } catch (error) { result.textContent = error.message; if (!YellowCloud.hasSession()) showLogin(); }
-          finally { saving = false; save.disabled = rarity.disabled = false; }
+          finally { saving = false; save.disabled = rarity.disabled = tag.disabled = false; }
         });
-        card.append(image, info, field("等級", rarity), save, result); catalogList.append(card);
+        card.append(image, info, field("分類", tag), field("等級", rarity), save, result); catalogList.append(card);
       }
       say(`共 ${rows.length} 張黃黃。`);
     } catch (error) { say(error.message, true); }

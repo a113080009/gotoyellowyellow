@@ -94,11 +94,17 @@ window.YellowCloud = (() => {
     async catalog(builtins) {
       if (!configured) return builtins.map(card => ({ ...card }));
       const [cards, overrides] = await Promise.all([
-        this.gallery(), request("/rest/v1/gallery_rarity_overrides?select=card_id,rarity"),
+        this.gallery(), request("/rest/v1/gallery_rarity_overrides?select=card_id,rarity,tag"),
       ]);
-      const rarities = new Map(overrides.map(row => [row.card_id, row.rarity]));
-      return [...builtins.map(card => ({ ...card, rarity: rarities.get(card.id) || card.rarity })), ...cards];
+      const settings = new Map(overrides.map(row => [row.card_id, row]));
+      return [...builtins.map(card => ({ ...card,
+        rarity: settings.get(card.id)?.rarity || card.rarity,
+        tag: settings.get(card.id)?.tag || card.tag,
+      })), ...cards];
     },
+    setCardDetails: (id, rarity, tag) => request("/rest/v1/rpc/set_yellow_card_details", {
+      method: "POST", body: JSON.stringify({ card_id: id, new_rarity: rarity, new_tag: tag }),
+    }, true),
     setRarity: (id, rarity) => request("/rest/v1/rpc/set_yellow_rarity", {
       method: "POST", body: JSON.stringify({ card_id: id, new_rarity: rarity }),
     }, true),
