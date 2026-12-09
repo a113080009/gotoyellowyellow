@@ -9,7 +9,7 @@ function client(responses, configured = true) {
   const context = vm.createContext({
     window: { YELLOW_CLOUD_CONFIG: configured ? { url: 'https://example.supabase.co', publishableKey: 'sb_publishable_test' } : {} },
     sessionStorage: { getItem: key => saved.get(key) || null, setItem: (key, value) => saved.set(key, value), removeItem: key => saved.delete(key) },
-    Headers, FormData, AbortSignal,
+    Headers, FormData, Blob, AbortSignal, crypto,
     fetch: async (url, options) => {
       calls.push({ url, options });
       assert.ok(responses.length, 'Unexpected request');
@@ -84,4 +84,65 @@ test('匿名投稿用 FormData 且不需要玩家登入', async () => {
   assert.equal(calls[0].options.body, body);
   assert.equal(calls[0].options.headers.has('Authorization'), false);
   assert.equal(calls[0].options.headers.has('Content-Type'), false);
+});
+
+test('共用圖庫套用舊卡稀有度覆寫，保留所有 ID、來源與預設資料', async () => {
+  const defaults = [{ id: 'y005', rarity: 'SR', tag: '交通', quote: '黃黃', src: 'assets/images/a.jpg' }];
+  const { api } = client([
+    { data: [{ id: 'abc', rarity: 'SSR', image_path: 'abc.jpg' }] },
+    { data: [{ card_id: 'y005', rarity: 'SSR' }] },
+    { data: [{ path: 'abc.jpg', signedURL: '/object/sign/yellow-images/abc.jpg' }] },
+  ]);
+  const cards = await api.catalog(defaults);
+  assert.equal(cards.length, 2);
+  assert.equal(cards[0].id, 'y005');
+  assert.equal(cards[0].rarity, 'SSR');
+  assert.equal(cards[0].src, defaults[0].src);
+  assert.equal(defaults[0].rarity, 'SR');
+  assert.equal(cards[1].id, 'cloud-abc');
+});
+
+test('修改舊卡與雲端卡均要求管理員 session', async () => {
+  const { api, calls } = client([
+    { data: { access_token: 'admin', refresh_token: 'refresh', expires_in: 3600 } },
+    { data: [{ user_id: 'admin' }] }, { data: null }, { data: null },
+  ]);
+  await api.login('admin@example.com', 'password');
+  await api.setRarity('y005', 'SSR');
+  await api.setRarity('cloud-abc', 'UR');
+  assert.equal(JSON.parse(calls[2].options.body).card_id, 'y005');
+  assert.equal(JSON.parse(calls[3].options.body).card_id, 'cloud-abc');
+  assert.ok(calls.slice(2).every(call => call.options.headers.get('Authorization') === 'Bearer admin'));
+});
+
+test('裁切上傳維持 JPEG Content-Type，發布呼叫包含獨立路徑', async () => {
+  const { api, calls } = client([
+    { data: { access_token: 'admin', expires_in: 3600 } }, { data: [{ user_id: 'admin' }] },
+    { data: {} }, { data: null },
+  ]);
+  await api.login('admin@example.com', 'password');
+  const blob = new Blob(['jpeg'], { type: 'image/jpeg' });
+  const path = await api.uploadCrop('abc', blob);
+  assert.match(path, /^reviewed\/abc\/[0-9a-f-]+\.jpg$/);
+  assert.equal(calls[2].options.headers.get('Content-Type'), 'image/jpeg');
+  assert.equal(calls[2].options.body, blob);
+  await api.reviewWithImage('abc', true, '物品', '黃黃', 'SR', path);
+  assert.equal(JSON.parse(calls[3].options.body).reviewed_image_path, path);
+});
+
+test('未登入不能修改等級、裁切上傳或使用新審核 API', async () => {
+  const { api, calls } = client([]);
+  await assert.rejects(api.setRarity('y005', 'SSR'), /先登入/);
+  await assert.rejects(api.uploadCrop('abc', new Blob(['jpeg'], { type: 'image/jpeg' })), /先登入/);
+  await assert.rejects(api.reviewWithImage('abc', true, '物品', '黃黃', 'SR'), /先登入/);
+  assert.equal(calls.length, 0);
+});
+
+test('未裁切仍可發布，新 RPC 傳入 null 圖片路徑', async () => {
+  const { api, calls } = client([
+    { data: { access_token: 'admin', expires_in: 3600 } }, { data: [{ user_id: 'admin' }] }, { data: null },
+  ]);
+  await api.login('admin@example.com', 'password');
+  await api.reviewWithImage('abc', true, '物品', '黃黃', 'SR');
+  assert.equal(JSON.parse(calls[2].options.body).reviewed_image_path, null);
 });

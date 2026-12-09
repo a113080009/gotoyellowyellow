@@ -21,14 +21,25 @@
       <button type="submit" class="submit-btn">登入</button>
     </form>
     <p id="admin-status" class="status-message" role="status" aria-live="polite"></p>
+    <nav id="admin-tabs" class="admin-tabs" aria-label="後台功能" hidden>
+      <button type="button" id="tab-pending" class="action-btn" aria-pressed="true">待審投稿</button>
+      <button type="button" id="tab-catalog" class="action-btn" aria-pressed="false">圖庫管理</button>
+    </nav>
     <section id="review-panel" hidden>
       <div class="toolbar"><h1>待審核的黃黃</h1><button id="refresh-btn" class="action-btn">重新整理</button></div>
-      <p class="form-note">確認圖片沒問題，選好等級，再按「通過並發布」。每次最多顯示 50 筆。</p>
+      <p class="form-note">可先裁切圖片，再選好等級，按「通過並發布」。未發布的裁切只保留在本頁，重新整理不會保存。每次最多顯示 50 筆。</p>
       <div id="review-list" class="review-grid"></div>
+    </section>
+    <section id="catalog-panel" hidden>
+      <div class="toolbar"><h1>圖庫管理</h1><button type="button" id="catalog-refresh" class="action-btn">重新整理</button></div>
+      <p class="form-note">這裡顯示所有已發布的黃黃。調整等級後按儲存，玩家重新整理網站就會看到新等級。</p>
+      <div id="catalog-list" class="review-grid"></div>
     </section>
   </main>
   <script src="supabase-config.js"></script>
+  <script src="gallery-data.js"></script>
   <script src="cloud.js"></script>
+  <script src="crop.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>
