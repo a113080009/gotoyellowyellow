@@ -20,7 +20,7 @@ window.YellowCloud = (() => {
     const headers = new Headers(options.headers);
     headers.set("apikey", config.publishableKey);
     if (admin) headers.set("Authorization", `Bearer ${session.access_token}`);
-    if (options.body && !(options.body instanceof FormData)) headers.set("Content-Type", "application/json");
+    if (options.body && !(options.body instanceof FormData) && !(options.body instanceof Blob)) headers.set("Content-Type", "application/json");
     const response = await fetch(`${base}${path}`, { ...options, headers, signal: AbortSignal.timeout(20000) });
     const data = await response.json().catch(() => null);
     if (!response.ok) {
@@ -29,6 +29,7 @@ window.YellowCloud = (() => {
         ? data.error
         : response.status === 401 ? "登入已失效或帳號密碼不正確，請重新登入。"
         : response.status === 403 ? "這個帳號沒有管理員權限。"
+        : data?.code === "PGRST202" || data?.code === "PGRST205" ? "新功能尚未設定，請先依升級說明執行升級 SQL。"
         : "操作未完成，請稍後重試；若持續發生，請通知網站管理員。";
       throw new Error(message);
     }
@@ -90,6 +91,27 @@ window.YellowCloud = (() => {
         id: `cloud-${row.id}`, tag: row.tag, rarity: row.rarity, quote: row.quote, src: images.get(row.image_path),
       }));
     },
+    async catalog(builtins) {
+      if (!configured) return builtins.map(card => ({ ...card }));
+      const [cards, overrides] = await Promise.all([
+        this.gallery(), request("/rest/v1/gallery_rarity_overrides?select=card_id,rarity"),
+      ]);
+      const rarities = new Map(overrides.map(row => [row.card_id, row.rarity]));
+      return [...builtins.map(card => ({ ...card, rarity: rarities.get(card.id) || card.rarity })), ...cards];
+    },
+    setRarity: (id, rarity) => request("/rest/v1/rpc/set_yellow_rarity", {
+      method: "POST", body: JSON.stringify({ card_id: id, new_rarity: rarity }),
+    }, true),
+    async uploadCrop(id, blob, path = `reviewed/${id}/${crypto.randomUUID()}.jpg`) {
+      if (blob.type !== "image/jpeg" || blob.size > 3 * 1024 * 1024 || !blob.size) throw new Error("裁切圖片無法處理，請重新裁切。");
+      await request(`/storage/v1/object/yellow-images/${path}`, {
+        method: "POST", headers: { "Content-Type": "image/jpeg", "x-upsert": "false" }, body: blob,
+      }, true);
+      return path;
+    },
+    reviewWithImage: (id, approve, tag, quote, rarity, imagePath = null) => request("/rest/v1/rpc/review_yellow_submission_with_image", {
+      method: "POST", body: JSON.stringify({ submission_id: id, approve, new_tag: tag, new_quote: quote, new_rarity: rarity, reviewed_image_path: imagePath }),
+    }, true),
     submit: body => request("/functions/v1/submit-image", { method: "POST", body }),
     async pending() {
       const rows = await request("/rest/v1/gallery_submissions?select=id,nickname,tag,quote,image_path,created_at&status=eq.pending&order=created_at.asc&limit=50", {}, true);
