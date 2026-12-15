@@ -129,6 +129,9 @@ function initHomePage() {
     drawBtn.textContent = "正在黃黃...";
 
     const picked = pool[Math.floor(Math.random() * pool.length)];
+    const preloadedImage = new Image();
+    preloadedImage.fetchPriority = "high";
+    preloadedImage.src = picked.src;
 
     cardRarity.textContent = "?";
     cardTag.textContent = "#???";
@@ -144,7 +147,7 @@ function initHomePage() {
       applyUrDiamonds(cardBox, 42); // 若為 UR 卡片自動撒上 42 顆隨機小粉鑽
       cardRarity.textContent = picked.rarity;
       cardTag.textContent = `#${picked.tag}`;
-      cardImg.src = picked.src;
+      cardImg.src = preloadedImage.src;
       cardImg.alt = picked.quote;
       cardQuote.textContent = picked.quote;
 
