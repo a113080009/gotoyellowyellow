@@ -8,9 +8,10 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <canvas id="paint-canvas"></canvas>
   <header><div class="nav-wrap">
     <a href="index.html" class="logo">來去黃黃</a>
-    <nav><a href="index.html">首頁</a><a href="yellow.html">黃黃</a><a href="contribute.html">投稿</a><a href="profile.html" class="active">個人設定</a></nav>
+    <nav><a href="index.html">首頁</a><a href="yellow.html">黃黃</a><a href="contribute.html">投稿</a><a href="profile.html" class="active">個人設定</a><button type="button" id="toggle-brush" class="brush-btn">黃筆刷：開</button></nav>
   </div></header>
   <main>
     <section class="form-card" id="player-login">
@@ -29,7 +30,6 @@
       </div>
       <div class="form-group" id="card-fields" hidden>
         <label for="avatar-card">已抽到的黃黃</label><select id="avatar-card"></select>
-        <p class="form-note">選擇來自目前瀏覽器的收藏；收藏跨裝置同步之後再加入。</p>
       </div>
       <button type="submit" class="submit-btn" id="profile-save">儲存設定</button>
       <button type="button" class="action-btn profile-logout" id="player-logout">登出</button>
@@ -41,5 +41,6 @@
   <script src="cloud.js"></script>
   <script src="account.js"></script>
   <script src="profile.js"></script>
+  <script src="paint.js" defer></script>
 </body>
 </html>
