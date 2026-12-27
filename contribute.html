@@ -30,7 +30,7 @@
       <div class="form-group">
         <label for="image-input">選擇圖片</label>
         <input type="file" id="image-input" accept="image/jpeg,image/png,image/webp" required />
-        <p class="form-note">JPG、PNG、WebP，10 MB 以內；送出時會自動縮圖。</p>
+        <p class="form-note">JPG、PNG、WebP，10 MB 以內。</p>
         <img id="image-preview" class="upload-preview" alt="投稿圖片預覽" hidden />
       </div>
       <div class="form-group">
@@ -55,7 +55,6 @@
         <input type="text" id="quote-input" maxlength="20" required placeholder="路上看到的黃黃" />
       </div>
 
-      <p class="form-note">請上傳有權分享的圖片，避免包含個資。暱稱僅供管理員審核使用。</p>
       <button type="submit" class="submit-btn">送出黃黃</button>
       <p id="submit-status" class="status-message" role="status" aria-live="polite"></p>
     </form>
@@ -67,5 +66,6 @@
   <script src="script.js"></script>
   <script src="online.js" defer></script>
   <script src="contribute.js"></script>
+  <script src="paint.js" defer></script>
 </body>
 </html>

@@ -8,9 +8,10 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <canvas id="paint-canvas"></canvas>
   <header><div class="nav-wrap">
     <a href="index.html" class="logo">來去黃黃</a>
-    <nav><a href="index.html">回網站</a><button id="logout-btn" class="brush-btn" hidden>登出</button></nav>
+    <nav><a href="index.html">回網站</a><button id="logout-btn" class="brush-btn" hidden>登出</button><button type="button" id="toggle-brush" class="brush-btn">黃筆刷：開</button></nav>
   </div></header>
   <main>
     <form id="admin-login" class="form-card">
@@ -41,5 +42,6 @@
   <script src="cloud.js"></script>
   <script src="crop.js"></script>
   <script src="admin.js"></script>
+  <script src="paint.js" defer></script>
 </body>
 </html>
