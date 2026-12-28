@@ -528,6 +528,8 @@ main {
   max-width: 480px;
   width: 100%;
   padding: 18px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
 }
 
 .modal-card img {
@@ -640,3 +642,17 @@ main {
     grid-template-columns: 1fr;
   }
 }
+
+/* 簡評沿用黃色卡片與按鈕，手機圖鑑可在大圖視窗內捲動。 */
+.comments-panel { width: 100%; max-width: 480px; padding: 18px; margin-top: 18px; border: 3px solid var(--color-ink); background: var(--color-bg, #faf5e6); text-align: left; position: relative; z-index: 3; box-sizing: border-box; }
+.comments-panel h2 { font-size: 1.1rem; margin: 0 0 12px; }
+.comments-panel .action-btn { display: inline-block; margin: 6px 8px 6px 0; font-size: .9rem; }
+.comments-status { font-size: .9rem; overflow-wrap: anywhere; }
+.comment-item { padding: 12px 0; border-bottom: 1px solid var(--color-ink); }
+.comment-author { display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.comments-panel .comment-author img { width: 32px; height: 32px; flex: 0 0 32px; object-fit: cover; border: 1px solid var(--color-ink); border-radius: 50%; margin: 0; background: #fff; }
+.comment-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 0; }
+.comment-form { margin-top: 16px; }
+.comment-form label { display: block; font-size: .9rem; }
+.comment-form textarea { display: block; width: 100%; box-sizing: border-box; margin: 8px 0; padding: 10px; border: 2px solid var(--color-ink); font: inherit; background: #fffdf5; resize: vertical; }
+.comments-panel [hidden] { display: none; }

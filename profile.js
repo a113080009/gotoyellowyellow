@@ -6,6 +6,17 @@
   const fallback = "assets/avatar-default.svg";
   let uid = null, loaded = false, generation = 0, previewRequest = 0, cards = [], photo = null, savedPath = null;
   let saving = false, selecting = false;
+  function showReturn(ready) {
+    const link = $("comment-return"); if (!link) return;
+    link.hidden = true;
+    try {
+      const target = JSON.parse(sessionStorage.getItem("yellow_comment_return"));
+      if (ready && ["index.html", "yellow.html"].includes(target?.page)
+          && /^(y[0-9]{3,}|cloud-[0-9a-f-]{36})$/.test(target.cardId)) {
+        link.href = `${target.page}?card=${encodeURIComponent(target.cardId)}`; link.hidden = false;
+      }
+    } catch { /* 沒有返回紀錄時維持原本頁面 */ }
+  }
   function say(message, error = false) { status.textContent = message; status.classList.toggle("is-error", error); }
   function controls(disabled) { form.querySelectorAll("input, select").forEach(el => { el.disabled = disabled; }); save.disabled = disabled; }
   function clearPhoto() { if (photo) URL.revokeObjectURL(photo.url); photo = null; }
@@ -31,6 +42,7 @@
     const current = ++generation;
     uid = nextUid; loaded = false; previewRequest++;
     clearPhoto(); savedPath = null; form.reset(); preview.src = fallback;
+    showReturn(false);
     login.hidden = !!uid; form.hidden = !uid; controls(true);
     if (!uid) { loaded = true; google.disabled = false; say("登入後即可設定自己的暱稱和頭像。"); return; }
     say("正在讀取個人設定…");
@@ -53,7 +65,7 @@
         card.value = profile.avatar_card_id || ""; savedPath = profile.avatar_path;
       }
       $("profile-title").textContent = profile ? "我的暱稱與頭像" : "第一次登入，設定你的暱稱與頭像";
-      loaded = true; controls(false);
+      loaded = true; controls(false); showReturn(!!profile);
       say(catalogFailed ? "雲端黃黃暫時讀取不到，仍可設定暱稱或上傳照片。" : profile ? "" : "填寫暱稱、選擇頭像，再按儲存即可。", catalogFailed);
       void updatePreview();
     } catch (error) { if (current === generation) say(error.message, true); }
@@ -100,6 +112,7 @@
       if (current !== generation) return;
       savedPath = values.kind === "upload" ? values.path : null;
       nickname.value = values.nickname.trim(); $("profile-title").textContent = "我的暱稱與頭像";
+      showReturn(true);
       say("已儲存！下次用同一個 Google 帳號登入會沿用這組設定。");
     } catch (error) { if (current === generation) say(error.message, true); }
     finally { saving = false; if (current === generation && loaded) controls(false); }

@@ -1,4 +1,4 @@
-// 玩家帳號獨立於後台登入；只在個人設定頁載入官方 SDK。
+// 玩家帳號獨立於後台登入；個人設定與評論共用官方 SDK。
 window.YellowAccount = (() => {
   const config = window.YELLOW_CLOUD_CONFIG || {};
   let clientPromise;

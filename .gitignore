@@ -4,7 +4,7 @@
 supabase/functions/.env*
 supabase/.temp/
 
-# 開發者使用的本機設定教學，不發布至 GitHub。
+
 /SETUP.md
 /UPGRADE.md
 /GOOGLE_LOGIN_SETUP.md
