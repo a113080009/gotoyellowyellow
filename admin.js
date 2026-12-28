@@ -123,13 +123,28 @@
           busy(true);
           try {
             const draft = accept ? drafts.get(row.id) : null;
+            let analysis;
+            if (accept) {
+              say("正在分析圖片色彩…");
+              analysis = draft
+                ? await window.YellowColorAnalysis.analyzeFile(draft.blob)
+                : await window.YellowColorAnalysis.analyzeUrl(row.src);
+            }
             if (draft && !draft.path) draft.path = await YellowCloud.uploadCrop(row.id, draft.blob);
             await YellowCloud.reviewWithImage(row.id, accept, tag.value, quote.value.trim(), rarity.value, draft?.path || null);
+            // 發布已完成後，回填失敗不能讓管理員誤以為投稿尚未發布。
+            let colorError;
+            if (accept) {
+              try { await YellowCloud.setColorAnalysis(`cloud-${row.id}`, analysis); }
+              catch (error) { colorError = error; }
+            }
             const old = drafts.get(row.id);
             if (old) URL.revokeObjectURL(old.preview);
             drafts.delete(row.id);
             card.remove();
-            say(accept ? "已發布！重新開啟首頁就能抽到這張黃黃。" : "已拒絕，這張圖片不會公開。");
+            say(colorError
+              ? `已發布，但色彩資料回填失敗：${colorError.message} 請到「色彩資料回填」重新分析。`
+              : accept ? "已發布並完成色彩分析！重新開啟首頁就能抽到這張黃黃。" : "已拒絕，這張圖片不會公開。", !!colorError);
             if (!list.children.length) list.textContent = "目前沒有待審核的投稿。";
           } catch (error) {
             say(`${error.message} 若已由其他管理員審核，請按重新整理。`, true);

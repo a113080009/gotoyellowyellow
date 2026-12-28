@@ -16,19 +16,15 @@
   <main>
     <section class="form-card">
       <h1>圖片黃色像素分析</h1>
-      <p class="form-note">此工具只分析你選取的本機圖片，不會上傳圖片。請選包含已發布雲端圖片的資料夾；檔名需與圖庫中的 Storage 檔名相同。分析結果會以管理員權限寫回 Supabase。</p>
-      <p class="form-note">執行前請先在 Supabase SQL Editor 執行 <code>supabase/upgrade-gallery-color-analysis.sql</code>。瀏覽器無法讀取的跨來源圖片由本機資料夾分析，避免 CORS 畫布限制。</p>
+      <p class="form-note">直接讀取已發布的雲端圖片，逐張分析代表色、飽和度、亮度與黃色佔比，並以管理員權限回填資料。原圖不會被修改。</p>
+      <p class="form-note">執行前請先在 Supabase SQL Editor 執行 <code>supabase/upgrade-gallery-color-analysis.sql</code>。分析期間請保持此頁開啟；若有失敗，完成後會列出，可重新執行。</p>
       <form id="color-batch-login">
         <div class="form-group"><label for="color-batch-email">管理員 Email</label><input id="color-batch-email" type="email" autocomplete="username" required /></div>
         <div class="form-group"><label for="color-batch-password">密碼</label><input id="color-batch-password" type="password" autocomplete="current-password" required /></div>
         <button type="submit" class="submit-btn">管理員登入</button>
       </form>
       <section id="color-batch-panel" hidden>
-        <div class="form-group">
-          <label for="color-batch-files">選取包含雲端原圖的本機資料夾</label>
-          <input id="color-batch-files" type="file" accept="image/*" webkitdirectory multiple />
-        </div>
-        <button type="button" id="color-batch-run" class="submit-btn">分析並回填資料庫</button>
+        <button type="button" id="color-batch-run" class="submit-btn">分析雲端圖片並回填</button>
       </section>
     </section>
     <p id="color-batch-status" class="status-message" role="status" aria-live="polite"></p>

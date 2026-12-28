@@ -75,8 +75,13 @@ window.YellowColorAnalysis = (() => {
     return new Promise((resolve, reject) => {
       const image = new Image();
       if (crossOrigin) image.crossOrigin = "anonymous";
-      image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error("圖片載入失敗。"));
+      const timer = setTimeout(() => {
+        image.onload = image.onerror = null;
+        image.src = "";
+        reject(new Error("圖片讀取逾時，請重新整理後重試。"));
+      }, 20000);
+      image.onload = () => { clearTimeout(timer); resolve(image); };
+      image.onerror = () => { clearTimeout(timer); reject(new Error("圖片載入失敗，請確認網路或重新整理以更新圖片連結。")); };
       image.src = src;
     });
   }

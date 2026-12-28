@@ -48,3 +48,45 @@ test('排除 H、S、L 範圍外像素，並保留各門檻內像素', () => {
   assert.equal(result.yellowRatio, 50);
   assert.notEqual(result.color, null);
 });
+
+function imageLoader() {
+  let image, timeout;
+  const cleared = [];
+  const context = vm.createContext({
+    window: {},
+    Image: class {
+      constructor() { image = this; this.naturalWidth = this.naturalHeight = 1; }
+      set src(value) { this.url = value; this.corsAtLoad = this.crossOrigin; }
+    },
+    document: { createElement: () => ({ getContext: () => ({
+      drawImage() {}, getImageData: () => ({ data: [255, 255, 0, 255] }),
+    }) }) },
+    setTimeout: (callback, ms) => { assert.equal(ms, 20000); timeout = callback; return 1; },
+    clearTimeout: id => cleared.push(id),
+  });
+  vm.runInContext(fs.readFileSync('color-analysis.js', 'utf8'), context);
+  return { api: context.window.YellowColorAnalysis, image: () => image, expire: () => timeout(), cleared };
+}
+
+test('雲端圖片先設定 anonymous CORS，再載入並分析像素', async () => {
+  const { api, image, cleared } = imageLoader();
+  const result = api.analyzeUrl('https://example.test/image.jpg?token=signed');
+  assert.equal(image().corsAtLoad, 'anonymous');
+  image().onload();
+  assert.equal((await result).color, '#ffff00');
+  assert.deepEqual(cleared, [1]);
+});
+
+test('圖片失敗或逾時會結束分析，不會讓批次處理永久等待', async () => {
+  const failed = imageLoader();
+  const failure = failed.api.analyzeUrl('https://example.test/expired.jpg');
+  failed.image().onerror();
+  await assert.rejects(failure, /圖片載入失敗/);
+  assert.deepEqual(failed.cleared, [1]);
+  const timedOut = imageLoader();
+  const timeout = timedOut.api.analyzeUrl('https://example.test/slow.jpg');
+  timedOut.expire();
+  await assert.rejects(timeout, /逾時/);
+  assert.equal(timedOut.image().url, '');
+  assert.equal(timedOut.image().onload, null);
+});

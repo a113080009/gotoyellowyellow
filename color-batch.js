@@ -1,11 +1,11 @@
 (() => {
   const login = document.getElementById("color-batch-login");
   const panel = document.getElementById("color-batch-panel");
-  const fileInput = document.getElementById("color-batch-files");
   const runButton = document.getElementById("color-batch-run");
   const logoutButton = document.getElementById("color-batch-logout");
   const status = document.getElementById("color-batch-status");
   const results = document.getElementById("color-batch-results");
+  let running = false;
 
   function showPanel() {
     login.hidden = true;
@@ -62,32 +62,22 @@
   });
 
   runButton.addEventListener("click", async () => {
-    const files = Array.from(fileInput.files || []).filter(file => file.type.startsWith("image/"));
-    if (!files.length) {
-      showError(new Error("請先選取包含圖片的本機資料夾。"));
-      return;
-    }
-
+    if (running) return;
+    running = true;
     runButton.disabled = true;
+    logoutButton.disabled = true;
     status.classList.remove("is-error");
     results.hidden = true;
     status.textContent = "正在讀取圖庫…";
     try {
       const cards = await window.YellowCloud.gallery();
-      const filesByName = new Map(files.map(file => [file.name.toLowerCase(), file]));
-      const missing = [];
       const failed = [];
       let updated = 0;
-      for (const card of cards) {
+      for (const [index, card] of cards.entries()) {
         const fileName = card.imagePath.split("/").pop();
-        const file = filesByName.get(fileName.toLowerCase());
-        if (!file) {
-          missing.push(fileName);
-          continue;
-        }
-        status.textContent = `正在分析並儲存 ${fileName}（${updated + 1} / ${cards.length}）…`;
+        status.textContent = `正在分析並儲存 ${fileName}（${index + 1} / ${cards.length}）…`;
         try {
-          const analysis = await window.YellowColorAnalysis.analyzeFile(file);
+          const analysis = await window.YellowColorAnalysis.analyzeUrl(card.src);
           await window.YellowCloud.setColorAnalysis(card.id, analysis);
           updated++;
         } catch (error) {
@@ -97,7 +87,6 @@
 
       status.textContent = `完成：已回填 ${updated} 張雲端圖片。`;
       const lines = [];
-      if (missing.length) lines.push(`未找到本機檔案（${missing.length}）：${missing.join(", ")}`);
       if (failed.length) lines.push(`分析或儲存失敗（${failed.length}）：${failed.join("\n")}`);
       if (lines.length) {
         results.textContent = lines.join("\n\n");
@@ -106,7 +95,9 @@
     } catch (error) {
       showError(error);
     } finally {
+      running = false;
       runButton.disabled = false;
+      logoutButton.disabled = false;
     }
   });
 

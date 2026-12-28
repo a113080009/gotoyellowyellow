@@ -27,24 +27,31 @@ class Element {
   reset() {}
 }
 const settle = () => new Promise(resolve => setImmediate(resolve));
-async function page(overrides = {}) {
+async function page(overrides = {}, analyzerOverrides = {}) {
   const names = ['admin-login','review-panel','review-list','logout-btn','refresh-btn','admin-status','admin-tabs',
     'tab-pending','tab-catalog','catalog-panel','catalog-list','catalog-refresh','admin-email','admin-password'];
   const elements = Object.fromEntries(names.map(id => [id, new Element()]));
   for (const element of Object.values(elements)) element.root = true;
   elements['admin-login'].append(new Element('button'));
-  const calls = { upload: 0, review: 0, save: 0, urls: 0, revoked: [] };
+  const calls = { upload: 0, review: 0, save: 0, urls: 0, revoked: [], analyzedUrls: [], analyzedFiles: [], colors: [] };
+  const analysis = { color: '#ffff00', s: 100, l: 50, yellowRatio: 25 };
+  const analyzer = {
+    analyzeUrl: async url => { calls.analyzedUrls.push(url); return analysis; },
+    analyzeFile: async file => { calls.analyzedFiles.push(file); return analysis; },
+    ...analyzerOverrides,
+  };
   const api = {
     configured: true, hasSession: () => true, checkAdmin: async () => {},
     pending: async () => [{ id:'one', nickname:'朋友', tag:'物品', quote:'黃黃', src:'original.jpg', created_at:new Date().toISOString() }],
     catalog: async () => [{ id:'y005', tag:'交通', quote:'舊卡', rarity:'SR', src:'original.jpg' }],
     setCardDetails: async () => { calls.save++; },
+    setColorAnalysis: async (id, value) => { calls.colors.push({ id, analysis: value }); },
     uploadCrop: async () => { calls.upload++; return 'reviewed/one/crop.jpg'; },
     reviewWithImage: async () => { calls.review++; }, ...overrides,
   };
   const context = vm.createContext({
     document: { getElementById: id => elements[id], createElement: tag => new Element(tag), createTextNode: text => { const el = new Element('text'); el.textContent = text; return el; } },
-    window: { YELLOW_BUILTIN_GALLERY: [], confirm: () => true }, YellowCloud: api,
+    window: { YELLOW_BUILTIN_GALLERY: [], confirm: () => true, YellowColorAnalysis: analyzer }, YellowCloud: api,
     YellowCrop: { open: async () => ({ blob: new Blob(['jpeg'], {type:'image/jpeg'}), rect:{x:0,y:0,width:10,height:20} }) },
     Option: function(text, value) { const el = new Element('option'); el.value = value; return el; },
     URL: { createObjectURL: () => `blob:${++calls.urls}`, revokeObjectURL: url => calls.revoked.push(url) },
@@ -59,6 +66,10 @@ test('未裁切直接發布不會上傳新檔，並阻止重複點擊', async ()
   const card = elements['review-list'].children[0];
   await Promise.all([card.emit('submit'), card.emit('submit')]); await settle();
   assert.equal(calls.upload, 0); assert.equal(calls.review, 1);
+  assert.deepEqual(calls.analyzedUrls, ['original.jpg']);
+  assert.equal(calls.colors.length, 1);
+  assert.equal(calls.colors[0].id, 'cloud-one');
+  assert.equal(calls.colors[0].analysis.color, '#ffff00');
   assert.equal(elements['review-list'].children.length, 0);
 });
 
@@ -74,6 +85,9 @@ test('裁切後發布失敗保留預覽，重試沿用已上傳路徑', async ()
   assert.match(elements['admin-status'].textContent, /暫時斷線/);
   await card.emit('submit'); await settle();
   assert.equal(calls.upload, 1); assert.equal(attempts, 2);
+  assert.equal(calls.analyzedFiles.length, 2);
+  assert.equal(calls.analyzedUrls.length, 0);
+  assert.equal(calls.colors.length, 1);
   assert.equal(list.children.length, 0); assert.ok(calls.revoked.includes('blob:1'));
 });
 
@@ -116,4 +130,45 @@ test('分類使用固定選項，內建黃黃保留原分類，雲端卡沿用�
   assert.equal(cloud.querySelector('select').value, '物品');
   assert.equal(cloud.querySelector('select').children.length, 6);
   assert.equal(cloud.querySelectorAll('input').length, 0);
+});
+
+test('色彩分析失敗時保留待審卡片，不上傳或發布，之後可以重試', async () => {
+  let attempts = 0;
+  const { elements, calls } = await page({}, {
+    analyzeUrl: async () => {
+      if (++attempts === 1) throw new Error('圖片讀取失敗');
+      return { color: null, s: 0, l: 0, yellowRatio: 0 };
+    },
+  });
+  const card = elements['review-list'].children[0];
+  await card.emit('submit'); await settle();
+  assert.equal(calls.review, 0);
+  assert.equal(calls.upload, 0);
+  assert.equal(elements['review-list'].children.length, 1);
+  assert.match(elements['admin-status'].textContent, /圖片讀取失敗/);
+  await card.emit('submit'); await settle();
+  assert.equal(calls.review, 1);
+  assert.equal(calls.colors[0].analysis.color, null);
+});
+
+test('發布成功但色彩回填失敗時移除待審卡片並提示補回填，不誤報成發布失敗', async () => {
+  const { elements, calls } = await page({
+    setColorAnalysis: async () => { throw new Error('暫時斷線'); },
+  });
+  await elements['review-list'].children[0].emit('submit'); await settle();
+  assert.equal(calls.review, 1);
+  assert.equal(elements['review-list'].children.length, 0);
+  assert.match(elements['admin-status'].textContent, /已發布，但色彩資料回填失敗/);
+  assert.match(elements['admin-status'].textContent, /色彩資料回填/);
+});
+
+test('拒絕投稿不分析圖片，也不寫入色彩資料', async () => {
+  const { elements, calls } = await page();
+  const card = elements['review-list'].children[0];
+  await card.querySelectorAll('button').find(button => button.textContent === '拒絕').emit('click');
+  await settle();
+  assert.equal(calls.review, 1);
+  assert.equal(calls.analyzedUrls.length, 0);
+  assert.equal(calls.analyzedFiles.length, 0);
+  assert.equal(calls.colors.length, 0);
 });
