@@ -12,9 +12,9 @@ class Element {
   reset(){}
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
-async function page({session={user:{id:'owner'}},profile=null,save=async()=>{}}={}){
+async function page({session={user:{id:'owner'}},profile=null,save=async()=>{},returnTarget=null}={}){
   const ids=['profile-form','player-login','profile-status','avatar-kind','avatar-card','avatar-file','avatar-preview',
-    'player-nickname','profile-save','google-login','photo-fields','card-fields','profile-title','player-logout'];
+    'player-nickname','profile-save','google-login','photo-fields','card-fields','profile-title','player-logout','comment-return'];
   const els=Object.fromEntries(ids.map(id=>[id,new Element()]));
   els['profile-form'].reset=()=>{els['avatar-kind'].value='default';};
   const calls={upload:0,save:[],revoked:[]};let onAuth;
@@ -34,6 +34,7 @@ async function page({session={user:{id:'owner'}},profile=null,save=async()=>{}}=
     ]},
     Option:function(text,value){const e=new Element(value);e.textContent=text;return e;},
     URL:{createObjectURL:()=> 'blob:preview',revokeObjectURL:url=>calls.revoked.push(url)},
+    sessionStorage:{getItem:()=>JSON.stringify(returnTarget)},
     URLSearchParams,history:{replaceState(){}},setTimeout:fn=>{fn();},
   });
   vm.runInContext(fs.readFileSync('profile.js','utf8'),context);await settle();
@@ -45,6 +46,16 @@ test('首次登入顯示預設頭像與空暱稱，只能新選本機已解鎖�
   assert.equal(els['player-nickname'].value,'');
   assert.equal(els['avatar-preview'].src,'assets/avatar-default.svg');
   assert.deepEqual(els['avatar-card'].children.map(el=>el.value),['','y005']);
+});
+
+test('評論登入返回只接受本站已知頁面；首次登入先完成暱稱設定',async()=>{
+  const p=await page({returnTarget:{page:'yellow.html',cardId:'y005'}});
+  assert.equal(p.els['comment-return'].hidden,true);
+  p.els['player-nickname'].value='新朋友';await p.els['profile-form'].emit('submit');
+  assert.equal(p.els['comment-return'].hidden,false);
+  assert.equal(p.els['comment-return'].href,'yellow.html?card=y005');
+  const bad=await page({profile:{nickname:'朋友',avatar_kind:'default'},returnTarget:{page:'https://evil.example/',cardId:'y005'}});
+  assert.equal(bad.els['comment-return'].hidden,true);
 });
 test('下次登入讀取已儲存暱稱與照片，不要求再次設定',async()=>{
   const {els}=await page({profile:{nickname:'小黃',avatar_kind:'upload',avatar_path:'owner/saved.jpg'}});

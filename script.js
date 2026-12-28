@@ -22,7 +22,6 @@ const YELLOW_GALLERY = window.YELLOW_BUILTIN_GALLERY.map(card => ({ ...card }));
 const STORAGE_KEY = "yellow_unlocked_ids";   // 圖鑑永久解鎖紀錄（重置不會清空）
 const ROUND_POOL_KEY = "yellow_round_drawn"; // 本輪已抽過紀錄（重置時只清這個）
 
-// 圖鑑永久解鎖讀寫（之前不小心刪掉的兩個函式）
 function getUnlockedIds() {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
@@ -55,7 +54,7 @@ function saveRoundDrawnId(id) {
     localStorage.setItem(ROUND_POOL_KEY, JSON.stringify(ids));
   }
 }
-// 為 UR 卡片動態產生隨機分布的微小純實色粉鑽（不移動、交錯閃爍）
+// 為 UR 卡片動態產生隨機分布的微小純實色粉鑽
 function applyUrDiamonds(containerEl, count = 38) {
   if (!containerEl) return;
   // 先清除舊的粉鑽（避免首頁重複抽卡或燈箱重複點開時越疊越多）
@@ -71,16 +70,13 @@ function applyUrDiamonds(containerEl, count = 38) {
     const dot = document.createElement("span");
     dot.className = "ur-diamond";
 
-    // 隨機位置（避開最邊緣 3% 內框）
     dot.style.top = `${3 + Math.random() * 94}%`;
     dot.style.left = `${3 + Math.random() * 94}%`;
 
-    // 隨機極小尺寸（3px ~ 5px）
     const size = 3 + Math.floor(Math.random() * 3);
     dot.style.width = `${size}px`;
     dot.style.height = `${size}px`;
 
-    // 隨機顏色、隨機閃爍週期與錯開延遲（避免整片同時亮暗）
     dot.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
     dot.style.setProperty("--dur", `${(0.7 + Math.random() * 1.1).toFixed(2)}s`);
     dot.style.setProperty("--delay", `-${(Math.random() * 2).toFixed(2)}s`);
@@ -102,6 +98,20 @@ function initHomePage() {
   const cardQuote = document.getElementById("card-quote");
 
   let isDrawing = false;
+  let closeComments = () => {};
+  function showComments(item) {
+    closeComments();
+    closeComments = window.YellowComments?.mount(document.getElementById("result-comments"), item, YELLOW_GALLERY) || (() => {});
+  }
+  const returning = new URLSearchParams(window.location.search).get("card");
+  const previous = YELLOW_GALLERY.find(item => item.id === returning && getUnlockedIds().includes(item.id));
+  if (previous) {
+    cardBox.className = `card-box show rarity-${previous.rarity}`;
+    applyUrDiamonds(cardBox, 42);
+    cardRarity.textContent = previous.rarity; cardTag.textContent = `#${previous.tag}`;
+    cardImg.src = previous.src; cardImg.alt = previous.quote; cardQuote.textContent = previous.quote;
+    showComments(previous);
+  }
 
   function syncDrawButtonState() {
     const drawnIds = getRoundDrawnIds();
@@ -113,6 +123,7 @@ function initHomePage() {
   drawBtn.addEventListener("click", () => {
     if (isDrawing) return;
 
+    closeComments();
     const drawnIds = getRoundDrawnIds();
     const pool = YELLOW_GALLERY.filter((item) => !drawnIds.includes(item.id));
 
@@ -143,12 +154,13 @@ function initHomePage() {
       saveRoundDrawnId(picked.id);
 
       cardBox.className = `card-box show reveal-pop rarity-${picked.rarity}`;
-      applyUrDiamonds(cardBox, 42); // 若為 UR 卡片自動撒上 42 顆隨機小粉鑽
+      applyUrDiamonds(cardBox, 42);
       cardRarity.textContent = picked.rarity;
       cardTag.textContent = `#${picked.tag}`;
       cardImg.src = preloadedImage.src;
       cardImg.alt = picked.quote;
       cardQuote.textContent = picked.quote;
+      showComments(picked);
 
       isDrawing = false;
       drawBtn.disabled = false;
@@ -168,6 +180,7 @@ function initGalleryPage() {
   const sortDirBtn = document.getElementById("sort-dir");
   const modal = document.getElementById("img-modal");
   const modalBox = document.getElementById("modal-box");
+  let closeComments = () => {};
 
   // 稀有度權重對照表（用於排序）
   const RARITY_RANK = { R: 1, SR: 2, SSR: 3, UR: 4 };
@@ -242,6 +255,8 @@ function initGalleryPage() {
         document.getElementById("modal-img").src = item.src;
         document.getElementById("modal-quote").textContent = item.quote;
         modal.classList.add("open");
+        closeComments();
+        closeComments = window.YellowComments?.mount(document.getElementById("modal-comments"), item, YELLOW_GALLERY) || (() => {});
       });
       grid.appendChild(card);
       applyUrDiamonds(card, 32); // 圖鑑卡片撒上 32 顆隨機小粉鑽
@@ -276,10 +291,15 @@ function initGalleryPage() {
   }
 
   modal.addEventListener("click", (e) => {
-    if (e.target === modal) modal.classList.remove("open");
+    if (e.target === modal) { modal.classList.remove("open"); closeComments(); }
   });
 
   renderGallery();
+  const returning = new URLSearchParams(window.location.search).get("card");
+  const unlocked = YELLOW_GALLERY.filter(item => getUnlockedIds().includes(item.id)).sort((a, b) =>
+    (RARITY_RANK[a.rarity] - RARITY_RANK[b.rarity]) || a.id.localeCompare(b.id));
+  const index = unlocked.findIndex(item => item.id === returning);
+  if (index >= 0) grid.children[index]?.click();
 }
 
 document.addEventListener("DOMContentLoaded", async () => {

@@ -22,11 +22,11 @@
     <form class="form-card" id="profile-form" hidden>
       <h1 id="profile-title">設定你的暱稱與頭像</h1>
       <img id="avatar-preview" class="profile-avatar" src="assets/avatar-default.svg" alt="頭像預覽" />
-      <div class="form-group"><label for="player-nickname">暱稱</label><input id="player-nickname" maxlength="30" required autocomplete="nickname" placeholder="朋友怎麼稱呼你？" /></div>
+      <div class="form-group"><label for="player-nickname">暱稱</label><input id="player-nickname" maxlength="30" required autocomplete="nickname" placeholder="怎麼稱呼你？" /></div>
       <div class="form-group"><label for="avatar-kind">頭像來源</label><select id="avatar-kind"><option value="default">預設頭像</option><option value="upload">上傳自己的照片</option><option value="card">選已抽到的黃黃</option></select></div>
       <div class="form-group" id="photo-fields" hidden>
         <label for="avatar-file">選擇照片</label><input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp" />
-        <p class="form-note">10 MB 以內，照片會自動置中裁成正方形，並以圓形頭像顯示。</p>
+        <p class="form-note">10 MB 以內，照片會自動置中裁成正方形並以圓形頭像顯示！</p>
       </div>
       <div class="form-group" id="card-fields" hidden>
         <label for="avatar-card">已抽到的黃黃</label><select id="avatar-card"></select>
@@ -34,6 +34,7 @@
       <button type="submit" class="submit-btn" id="profile-save">儲存設定</button>
       <button type="button" class="action-btn profile-logout" id="player-logout">登出</button>
     </form>
+    <p class="status-message"><a id="comment-return" class="action-btn" hidden>返回剛才的黃黃</a></p>
     <p id="profile-status" class="status-message" role="status" aria-live="polite">正在連線…</p>
   </main>
   <script src="supabase-config.js"></script>
