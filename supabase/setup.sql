@@ -47,8 +47,36 @@ create table public.gallery_cards (
   rarity text not null check (rarity in ('R', 'SR', 'SSR', 'UR')),
   quote text not null check (char_length(btrim(quote)) between 1 and 80),
   image_path text not null unique,
+  color text check (color is null or color ~ '^#[0-9A-Fa-f]{6}$'),
+  s numeric not null default 0 check (s between 0 and 100),
+  l numeric not null default 0 check (l between 0 and 100),
+  yellow_ratio numeric not null default 0 check (yellow_ratio between 0 and 100),
   published_at timestamptz not null default now()
 );
+create function public.set_yellow_color_analysis(
+  card_id uuid, new_color text, new_s numeric, new_l numeric, new_yellow_ratio numeric
+) returns void language plpgsql security definer set search_path = ''
+as $$
+begin
+  if not yellow_private.is_admin() then
+    raise exception 'admin_required' using errcode = '42501';
+  end if;
+  if new_s is null or new_s < 0 or new_s > 100
+     or new_l is null or new_l < 0 or new_l > 100
+     or new_yellow_ratio is null or new_yellow_ratio < 0 or new_yellow_ratio > 100
+     or (new_color is not null and new_color !~ '^#[0-9A-Fa-f]{6}$')
+     or (new_color is null and (new_s <> 0 or new_l <> 0 or new_yellow_ratio <> 0)) then
+    raise exception 'invalid_color_analysis';
+  end if;
+  update public.gallery_cards
+    set color = new_color, s = new_s, l = new_l, yellow_ratio = new_yellow_ratio
+    where id = card_id;
+  if not found then raise exception 'card_missing'; end if;
+end;
+$$;
+revoke all on function public.set_yellow_color_analysis(uuid, text, numeric, numeric, numeric) from public, anon, authenticated;
+grant execute on function public.set_yellow_color_analysis(uuid, text, numeric, numeric, numeric) to authenticated;
+
 alter table public.gallery_cards enable row level security;
 revoke all on public.gallery_cards from anon, authenticated;
 grant select on public.gallery_cards to anon, authenticated;

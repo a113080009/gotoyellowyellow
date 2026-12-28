@@ -178,6 +178,9 @@ function initGalleryPage() {
   const filterBtns = document.querySelectorAll("#tag-filters .filter-btn");
   const sortBySelect = document.getElementById("sort-by");
   const sortDirBtn = document.getElementById("sort-dir");
+  const colorSwatches = document.querySelectorAll("#color-palette [data-color]");
+  const clearColorFilterBtn = document.getElementById("clear-color-filter");
+  const colorAnalysisStatus = document.getElementById("color-analysis-status");
   const modal = document.getElementById("img-modal");
   const modalBox = document.getElementById("modal-box");
   let closeComments = () => {};
@@ -186,8 +189,82 @@ function initGalleryPage() {
   const RARITY_RANK = { R: 1, SR: 2, SSR: 3, UR: 4 };
 
   let currentTag = "ALL";
-  let sortBy = "rarity";     // "id"（編號） | "rarity"（稀有度） | "order"（獲得順序）
-  let isAsc = true;      // true = 正序, false = 倒序
+  let sortBy = "rarity";
+  let isAsc = true;
+  let selectedColor = null;
+  const analysisRequested = new Set();
+
+  function compareByCurrentSort(a, b) {
+    let diff = 0;
+    if (sortBy === "rarity") {
+      diff = (RARITY_RANK[a.rarity] || 0) - (RARITY_RANK[b.rarity] || 0);
+      if (diff === 0) diff = a.id.localeCompare(b.id);
+    } else if (sortBy === "order") {
+      diff = unlockedIndex(a) - unlockedIndex(b);
+    } else if (sortBy === "saturation") {
+      diff = (a.s || 0) - (b.s || 0);
+      if (diff === 0) diff = a.id.localeCompare(b.id);
+    } else if (sortBy === "lightness") {
+      diff = (a.l || 0) - (b.l || 0);
+      if (diff === 0) diff = a.id.localeCompare(b.id);
+    }
+    return isAsc ? diff : -diff;
+  }
+
+  let currentUnlockedIds = [];
+  function unlockedIndex(item) {
+    return currentUnlockedIds.indexOf(item.id);
+  }
+
+  function colorDistance(colorA, colorB) {
+    if (typeof colorA !== "string" || typeof colorB !== "string") return Infinity;
+    const a = colorA.match(/^#([0-9a-f]{6})$/i);
+    const b = colorB.match(/^#([0-9a-f]{6})$/i);
+    if (!a || !b) return Infinity;
+    const channelsA = a[1].match(/../g).map(value => parseInt(value, 16));
+    const channelsB = b[1].match(/../g).map(value => parseInt(value, 16));
+    return Math.hypot(...channelsA.map((value, index) => value - channelsB[index]));
+  }
+
+  function syncColorPalette() {
+    colorSwatches.forEach(button => {
+      const active = button.dataset.color === selectedColor;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    if (clearColorFilterBtn) clearColorFilterBtn.hidden = !selectedColor;
+  }
+
+  async function requestLocalColorAnalysis(items) {
+    const pending = items.filter(item =>
+      item.color === undefined &&
+      typeof item.src === "string" &&
+      !/^https?:\/\//i.test(item.src) &&
+      !analysisRequested.has(item.id)
+    );
+    if (!pending.length || !window.YellowColorAnalysis) return;
+
+    pending.forEach(item => analysisRequested.add(item.id));
+    colorAnalysisStatus.hidden = false;
+    let failedCount = 0;
+    for (let index = 0; index < pending.length; index++) {
+      const item = pending[index];
+      colorAnalysisStatus.textContent = `正在分析本機圖片（${index + 1} / ${pending.length}）…`;
+      try {
+        Object.assign(item, await window.YellowColorAnalysis.analyzeUrl(item.src));
+      } catch (error) {
+        console.error(`無法分析圖鑑圖片 ${item.id}`, error);
+        failedCount++;
+      }
+    }
+    if (failedCount) {
+      colorAnalysisStatus.textContent = `${failedCount} 張本機圖片無法分析；請確認圖片可讀取後重新整理。`;
+    } else {
+      colorAnalysisStatus.hidden = true;
+      colorAnalysisStatus.textContent = "";
+    }
+    renderGallery();
+  }
 
   function renderGallery() {
     const unlockedIds = getUnlockedIds();
@@ -215,19 +292,16 @@ function initGalleryPage() {
     grid.className = "masonry-grid";
 
     // 3. 依照選擇的條件進行排序
+    currentUnlockedIds = unlockedIds;
     const sortedItems = [...unlockedItems].sort((a, b) => {
-      let diff = 0;
-
-      if (sortBy === "rarity") {
-        // 正序：R -> SR -> SSR -> UR；若同稀有度則依編號排
-        diff = (RARITY_RANK[a.rarity] || 0) - (RARITY_RANK[b.rarity] || 0);
-        if (diff === 0) diff = a.id.localeCompare(b.id);
-      } else if (sortBy === "order") {
-        // 正序：最早抽到 -> 最新抽到（依 unlockedIds 陣列索引）
-        diff = unlockedIds.indexOf(a.id) - unlockedIds.indexOf(b.id);
+      if (selectedColor) {
+        const distanceA = colorDistance(selectedColor, a.color);
+        const distanceB = colorDistance(selectedColor, b.color);
+        if (distanceA === Infinity) return distanceB === Infinity ? compareByCurrentSort(a, b) : 1;
+        if (distanceB === Infinity) return -1;
+        if (distanceA !== distanceB) return distanceA - distanceB;
       }
-
-      return isAsc ? diff : -diff;
+      return compareByCurrentSort(a, b);
     });
 
     // 4. 渲染瀑布流卡片
@@ -242,6 +316,7 @@ function initGalleryPage() {
         <img />
         <p class="card-quote"></p>
       `;
+      card.dataset.cardId = item.id;
       card.querySelector(".badge-rarity").textContent = item.rarity;
       card.querySelector(".badge-tag").textContent = `#${item.tag}`;
       card.querySelector("img").src = item.src;
@@ -261,6 +336,7 @@ function initGalleryPage() {
       grid.appendChild(card);
       applyUrDiamonds(card, 32); // 圖鑑卡片撒上 32 顆隨機小粉鑽
     });
+    requestLocalColorAnalysis(unlockedItems);
   }
 
   // 分類標籤點擊
@@ -281,6 +357,19 @@ function initGalleryPage() {
     });
   }
 
+  colorSwatches.forEach(button => {
+    button.addEventListener("click", () => {
+      selectedColor = selectedColor === button.dataset.color ? null : button.dataset.color;
+      syncColorPalette();
+      renderGallery();
+    });
+  });
+  clearColorFilterBtn?.addEventListener("click", () => {
+    selectedColor = null;
+    syncColorPalette();
+    renderGallery();
+  });
+
   // 正序 / 倒序切換
   if (sortDirBtn) {
     sortDirBtn.addEventListener("click", () => {
@@ -296,9 +385,7 @@ function initGalleryPage() {
 
   renderGallery();
   const returning = new URLSearchParams(window.location.search).get("card");
-  const unlocked = YELLOW_GALLERY.filter(item => getUnlockedIds().includes(item.id)).sort((a, b) =>
-    (RARITY_RANK[a.rarity] - RARITY_RANK[b.rarity]) || a.id.localeCompare(b.id));
-  const index = unlocked.findIndex(item => item.id === returning);
+  const index = [...grid.children].findIndex(card => card.dataset.cardId === returning);
   if (index >= 0) grid.children[index]?.click();
 }
 

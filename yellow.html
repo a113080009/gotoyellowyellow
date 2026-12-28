@@ -39,12 +39,24 @@
         <select id="sort-by" class="filter-btn" aria-label="排序依據">
           <option value="rarity">照稀有度</option>
           <option value="order">照獲得順序</option>
+          <option value="saturation">照彩度</option>
+          <option value="lightness">照明度</option>
         </select>
         <button type="button" id="sort-dir" class="action-btn">正序 ↑</button>
         <span id="unlock-count" class="count-badge">0 / 0</span>
       </div>
+      <div id="color-palette" class="color-palette" role="group" aria-label="依代表色尋找相近色">
+        <button type="button" class="color-swatch" data-color="#f0e5b2" aria-label="淡燕麥黃 #f0e5b2" aria-pressed="false" style="--swatch-color: #f0e5b2"><span>燕麥</span></button>
+        <button type="button" class="color-swatch" data-color="#f7e486" aria-label="奶油黃 #f7e486" aria-pressed="false" style="--swatch-color: #f7e486"><span>奶油</span></button>
+        <button type="button" class="color-swatch" data-color="#ffe254" aria-label="檸檬黃 #ffe254" aria-pressed="false" style="--swatch-color: #ffe254"><span>檸檬</span></button>
+        <button type="button" class="color-swatch" data-color="#ffd000" aria-label="金黃 #ffd000" aria-pressed="false" style="--swatch-color: #ffd000"><span>金黃</span></button>
+        <button type="button" class="color-swatch" data-color="#e6a800" aria-label="琥珀黃 #e6a800" aria-pressed="false" style="--swatch-color: #e6a800"><span>琥珀</span></button>
+        <button type="button" class="color-swatch" data-color="#c79c00" aria-label="芥末黃 #c79c00" aria-pressed="false" style="--swatch-color: #c79c00"><span>芥末</span></button>
+        <button type="button" id="clear-color-filter" class="action-btn" hidden>清除色盤</button>
+      </div>
     </section>
 
+    <p id="color-analysis-status" class="status-message" role="status" aria-live="polite" hidden></p>
     <section id="gallery-grid" class="masonry-grid"></section>
   </main>
 
@@ -62,6 +74,7 @@
 
   <script src="supabase-config.js"></script>
   <script src="gallery-data.js"></script>
+  <script src="color-analysis.js"></script>
   <script src="cloud.js"></script>
   <script src="account.js"></script>
   <script src="comments.js"></script>

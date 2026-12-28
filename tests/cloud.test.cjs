@@ -30,13 +30,18 @@ test('設定未完成時不連線', async () => {
 
 test('公開卡片取得已簽發圖片網址；不包含管理員 token', async () => {
   const { api, calls } = client([
-    { data: [{ id: 'abc', tag: '物品', rarity: 'SSR', quote: '<img onerror=alert(1)>', image_path: 'abc.jpg' }] },
+    { data: [{ id: 'abc', tag: '物品', rarity: 'SSR', quote: '<img onerror=alert(1)>', image_path: 'abc.jpg', color: '#ffe254', s: 100, l: 50, yellow_ratio: 24.5 }] },
     { data: [{ path: 'abc.jpg', signedURL: '/object/sign/yellow-images/abc.jpg?token=example' }] },
   ]);
   const cards = await api.gallery();
   assert.equal(cards[0].id, 'cloud-abc');
   assert.equal(cards[0].quote, '<img onerror=alert(1)>');
   assert.equal(cards[0].src, 'https://example.supabase.co/storage/v1/object/sign/yellow-images/abc.jpg?token=example');
+  assert.equal(cards[0].color, '#ffe254');
+  assert.equal(cards[0].s, 100);
+  assert.equal(cards[0].l, 50);
+  assert.equal(cards[0].yellowRatio, 24.5);
+  assert.equal(cards[0].imagePath, 'abc.jpg');
   assert.ok(calls.every(call => !call.options.headers.has('Authorization')));
 });
 
@@ -160,6 +165,28 @@ test('未登入不能修改等級、裁切上傳或使用新審核 API', async (
   await assert.rejects(api.uploadCrop('abc', new Blob(['jpeg'], { type: 'image/jpeg' })), /先登入/);
   await assert.rejects(api.reviewWithImage('abc', true, '物品', '黃黃', 'SR'), /先登入/);
   assert.equal(calls.length, 0);
+});
+
+test('雲端色彩分析只能由管理員以 UUID 寫入', async () => {
+  const { api, calls } = client([
+    { data: { access_token: 'admin', expires_in: 3600 } },
+    { data: [{ user_id: 'admin' }] },
+    { data: null },
+  ]);
+  await api.login('admin@example.com', 'password');
+  await api.setColorAnalysis('cloud-00000000-0000-4000-8000-000000000001', {
+    color: '#ffe254', s: 100, l: 50, yellowRatio: 24.5,
+  });
+  assert.equal(calls[2].url, 'https://example.supabase.co/rest/v1/rpc/set_yellow_color_analysis');
+  assert.deepEqual(JSON.parse(calls[2].options.body), {
+    card_id: '00000000-0000-4000-8000-000000000001',
+    new_color: '#ffe254', new_s: 100, new_l: 50, new_yellow_ratio: 24.5,
+  });
+  assert.equal(calls[2].options.headers.get('Authorization'), 'Bearer admin');
+
+  const guest = client([]);
+  assert.throws(() => guest.api.setColorAnalysis('y001', { color: null, s: 0, l: 0, yellowRatio: 0 }), /無效/);
+  assert.equal(guest.calls.length, 0);
 });
 
 test('未裁切仍可發布，新 RPC 傳入 null 圖片路徑', async () => {

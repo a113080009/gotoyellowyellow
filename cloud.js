@@ -85,10 +85,11 @@ window.YellowCloud = (() => {
       if (!rows.length) throw new Error("這個帳號沒有管理員權限。");
     },
     async gallery() {
-      const rows = await request("/rest/v1/gallery_cards?select=id,tag,rarity,quote,image_path&order=published_at.asc");
+      const rows = await request("/rest/v1/gallery_cards?select=id,tag,rarity,quote,image_path,color,s,l,yellow_ratio&order=published_at.asc");
       const images = await signImages(rows.map(row => row.image_path));
       return rows.filter(row => images.has(row.image_path)).map(row => ({
         id: `cloud-${row.id}`, tag: row.tag, rarity: row.rarity, quote: row.quote, src: images.get(row.image_path),
+        imagePath: row.image_path, color: row.color, s: row.s || 0, l: row.l || 0, yellowRatio: row.yellow_ratio || 0,
       }));
     },
     async catalog(builtins) {
@@ -105,6 +106,20 @@ window.YellowCloud = (() => {
     setCardDetails: (id, rarity, tag) => request("/rest/v1/rpc/set_yellow_card_details", {
       method: "POST", body: JSON.stringify({ card_id: id, new_rarity: rarity, new_tag: tag }),
     }, true),
+    setColorAnalysis: (id, analysis) => {
+      const match = /^cloud-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(id);
+      if (!match) throw new Error("無效的雲端卡片 ID。");
+      return request("/rest/v1/rpc/set_yellow_color_analysis", {
+        method: "POST",
+        body: JSON.stringify({
+          card_id: match[1],
+          new_color: analysis.color,
+          new_s: analysis.s,
+          new_l: analysis.l,
+          new_yellow_ratio: analysis.yellowRatio,
+        }),
+      }, true);
+    },
     setRarity: (id, rarity) => request("/rest/v1/rpc/set_yellow_rarity", {
       method: "POST", body: JSON.stringify({ card_id: id, new_rarity: rarity }),
     }, true),

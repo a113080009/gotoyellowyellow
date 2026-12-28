@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>色彩資料回填｜來去黃黃</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="paint-canvas"></canvas>
+  <header><div class="nav-wrap">
+    <a href="index.html" class="logo">來去黃黃</a>
+    <nav><a href="admin.html">投稿審核</a><a href="yellow.html">回圖鑑</a><button type="button" id="color-batch-logout" class="brush-btn" hidden>登出</button><button type="button" id="toggle-brush" class="brush-btn">黃筆刷：開</button></nav>
+  </div></header>
+  <main>
+    <section class="form-card">
+      <h1>圖片黃色像素分析</h1>
+      <p class="form-note">此工具只分析你選取的本機圖片，不會上傳圖片。請選包含已發布雲端圖片的資料夾；檔名需與圖庫中的 Storage 檔名相同。分析結果會以管理員權限寫回 Supabase。</p>
+      <p class="form-note">執行前請先在 Supabase SQL Editor 執行 <code>supabase/upgrade-gallery-color-analysis.sql</code>。瀏覽器無法讀取的跨來源圖片由本機資料夾分析，避免 CORS 畫布限制。</p>
+      <form id="color-batch-login">
+        <div class="form-group"><label for="color-batch-email">管理員 Email</label><input id="color-batch-email" type="email" autocomplete="username" required /></div>
+        <div class="form-group"><label for="color-batch-password">密碼</label><input id="color-batch-password" type="password" autocomplete="current-password" required /></div>
+        <button type="submit" class="submit-btn">管理員登入</button>
+      </form>
+      <section id="color-batch-panel" hidden>
+        <div class="form-group">
+          <label for="color-batch-files">選取包含雲端原圖的本機資料夾</label>
+          <input id="color-batch-files" type="file" accept="image/*" webkitdirectory multiple />
+        </div>
+        <button type="button" id="color-batch-run" class="submit-btn">分析並回填資料庫</button>
+      </section>
+    </section>
+    <p id="color-batch-status" class="status-message" role="status" aria-live="polite"></p>
+    <pre id="color-batch-results" class="status-message" hidden></pre>
+  </main>
+  <script src="supabase-config.js"></script>
+  <script src="color-analysis.js"></script>
+  <script src="cloud.js"></script>
+  <script src="color-batch.js"></script>
+  <script src="paint.js" defer></script>
+</body>
+</html>
